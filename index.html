@@ -277,6 +277,40 @@ tr:hover td{background:#E3F2FD;}
 }
 @keyframes spin{to{transform:rotate(360deg);}}
 
+/* Clickable working-day calendar */
+.cal-months{display:flex;flex-wrap:wrap;gap:16px;}
+.cal-month{border:1px solid var(--line);border-radius:8px;padding:10px;background:white;}
+.cal-mtitle{font-weight:700;font-size:.8rem;color:#1A1A2E;margin-bottom:6px;text-align:center;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,40px);gap:3px;}
+.cal-dow{font-size:.6rem;color:#999;text-align:center;font-family:var(--font-mono);}
+.cal-day{height:38px;border-radius:6px;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:.78rem;font-weight:700;user-select:none;font-family:var(--font-body);padding:0;}
+.cal-day small{font-size:.5rem;font-weight:600;max-width:38px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.cal-day.inc{background:#E8F5E9;color:#2E7D32;border-color:#C8E6C9;}
+.cal-day.inc:hover{border-color:#2E7D32;}
+.cal-day.wk{background:#F2F2F2;color:#AAA;text-decoration:line-through;}
+.cal-day.hol{background:#FFF3E0;color:#E65100;border-color:#FFB74D;}
+.cal-day.wk:hover,.cal-day.hol:hover{border-color:#999;}
+.cal-day.force{box-shadow:inset 0 0 0 2px #1565C0;}
+.cal-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.72rem;color:#555;margin:10px 0;}
+.cal-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;}
+.hol-chip{display:inline-flex;align-items:center;gap:5px;background:#FFF3E0;border:1px solid #FFB74D;border-radius:14px;padding:2px 6px 2px 10px;font-size:.72rem;}
+.hol-chip input{border:none;background:transparent;font-size:.72rem;width:110px;color:#E65100;font-family:var(--font-body);}
+.hol-chip input:focus{outline:1px solid #FFB74D;background:white;}
+
+/* Monthly field monitoring register */
+.reg-wrap{overflow-x:auto;border:1px solid #ddd;border-radius:6px;}
+table.reg{border-collapse:collapse;font-size:.68rem;width:max-content;min-width:100%;}
+table.reg th,table.reg td{border:1px solid #9E9E9E;padding:3px 4px;text-align:center;white-space:nowrap;}
+table.reg thead th{background:#F2F2F2;color:#1A1A2E;font-weight:700;position:sticky;top:0;}
+table.reg th.reg-title{font-size:.8rem;padding:6px;background:#fff;}
+table.reg th.vd{writing-mode:vertical-rl;transform:rotate(180deg);height:58px;padding:2px 1px;font-family:var(--font-mono);font-size:.62rem;}
+table.reg td.n,table.reg td.d{text-align:left;}
+table.reg td.d{font-size:.62rem;}
+table.reg td.y{background:#E2F0D9;color:#1B3D12;font-weight:600;}
+table.reg td.no{background:#A50021;color:#fff;font-weight:600;}
+table.reg td.t{font-family:var(--font-mono);font-weight:700;}
+table.reg tr.foot td{background:#F2F2F2;font-weight:700;font-family:var(--font-mono);}
+
 /* Roster (officer master list) */
 .roster-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
 .roster-summary{font-size:.76rem;color:#666;margin-bottom:8px;}
@@ -795,17 +829,19 @@ tr:hover td{background:#E3F2FD;}
         <button class="btn btn-outline" onclick="rangeSetThisMonth()">This Month</button>
       </div>
       <div style="margin-top:16px;padding:14px 16px;background:#F8F9FD;border-radius:8px;border:1px solid var(--line);">
-        <div class="section-label" style="margin-bottom:10px;">DATES TO EXCLUDE</div>
+        <div class="section-label" style="margin-bottom:10px;">DAYS COUNTED IN THE REPORT</div>
         <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:.82rem;"><input type="checkbox" id="excludeSunday" checked onchange="buildRangeCalendar()" style="width:15px;height:15px;"/><span>Exclude <b>Sundays</b></span></label>
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:.82rem;"><input type="checkbox" id="excludeSaturday" onchange="buildRangeCalendar()" style="width:15px;height:15px;"/><span>Exclude <b>Saturdays</b></span></label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:.82rem;"><input type="checkbox" id="excludeSunday" checked onchange="rangeRulesChanged()" style="width:15px;height:15px;"/><span>Exclude all <b>Sundays</b></span></label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:.82rem;"><input type="checkbox" id="excludeSaturday" onchange="rangeRulesChanged()" style="width:15px;height:15px;"/><span>Exclude all <b>Saturdays</b></span></label>
+          <button class="btn btn-outline btn-xs" onclick="rangeResetOverrides()" title="Clear single-day changes made by clicking the calendar">↺ Clear day-wise changes</button>
         </div>
+        <p class="paste-hint" style="margin:10px 0 0;"><b>Click any date in the calendar below</b> to exclude it (public holiday, local holiday, election duty…) or to include it back — e.g. click a Sunday to count it when field inspection was held that day. Holidays you mark are saved in this browser and stay for future reports.</p>
         <div style="margin-top:12px;">
-          <div class="section-label" style="margin-bottom:6px;">ADD CUSTOM HOLIDAY</div>
+          <div class="section-label" style="margin-bottom:6px;">ADD HOLIDAY BY DATE</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <input type="date" class="date-input" id="rangeHolidayPick" style="width:auto;"/>
-            <input type="text" class="input-sm" id="rangeHolidayLabel" placeholder="Label (e.g. Pongal)" style="min-width:160px;"/>
-            <button class="btn btn-outline" onclick="rangeAddHoliday()" style="padding:5px 14px;">+ Add</button>
+            <input type="text" class="input-sm" id="rangeHolidayLabel" placeholder="Name (e.g. Deepavali)" style="flex:0 1 240px;min-width:160px;" onkeydown="if(event.key==='Enter')rangeAddHoliday()"/>
+            <button class="btn btn-outline" onclick="rangeAddHoliday()" style="padding:5px 14px;">+ Add Holiday</button>
           </div>
           <div id="rangeHolidayList" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;"></div>
         </div>
@@ -936,6 +972,23 @@ tr:hover td{background:#E3F2FD;}
     </div>
   </div>
 
+  <div class="card" id="rngRegisterCard" style="display:none;">
+    <div class="card-head">
+      <div class="card-icon"><svg viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" rx="1"/><path d="M1 6h14M5 6v8M9 6v8" stroke="white" stroke-width="1.2" fill="none"/></svg></div>
+      <h2>MONTHLY FIELD MONITORING REGISTER</h2>
+      <span id="regInfo" style="margin-left:auto;font-size:.75rem;color:#666;"></span>
+    </div>
+    <div class="card-body">
+      <p class="paste-hint" style="margin-bottom:10px;">One row per ticked officer, in master-list order. <b>Yes</b> = inspection submitted with photo that day · <b style="color:#A50021;">No</b> = not submitted (or no photo) · blank = date after the latest date in the pasted data. Date columns follow the working-day calendar above (untick "Exclude Sundays" to show all days of the month).</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn btn-primary" onclick="generateRegisterPDF()">&#8595; Register PDF</button>
+        <button class="btn btn-outline" onclick="exportRegisterExcel()">&#8595; Register Excel</button>
+      </div>
+      <div class="reg-wrap" id="regTableWrap"></div>
+      <div id="regUnmatched" style="margin-top:8px;font-size:.74rem;color:#B7410E;"></div>
+    </div>
+  </div>
+
   <div class="gen-bar" id="rngGenBar" style="display:none;">
     <p>Date range report ready. Click to download the PDF.</p>
     <button class="btn btn-white btn-lg" onclick="generateRangePDF()">&#8595; Generate Date Range PDF</button>
@@ -1039,6 +1092,7 @@ let currentMode = 'daily';
 const LOGO_B64 = (function(){ const img = document.querySelector('.logo-wrap img'); return img ? img.src : ''; })();
 
 window.onload = function(){
+  try{ applySavedDayRules(); }catch(e){}
   initRosterWidgets();
   renderMaster();
   const today = new Date();
@@ -2643,6 +2697,50 @@ let rangeData = [];
 let rangeSuppressPreview = false;
 let rangeDateOrder = 'DMY';
 let rangeHolidays = {};
+let rangeForceInclude = new Set();   // weekend dates the user clicked to count anyway
+const RANGE_DAYS_KEY='scmc_range_days_v1';
+(function loadRangeDays(){
+  try{
+    const d=JSON.parse(localStorage.getItem(RANGE_DAYS_KEY)||'null');
+    if(d){
+      if(d.holidays&&typeof d.holidays==='object') rangeHolidays=d.holidays;
+      if(Array.isArray(d.include)) rangeForceInclude=new Set(d.include);
+      window.__rangeDayRules=d;
+    }
+  }catch(e){}
+})();
+function saveRangeDays(){
+  try{
+    localStorage.setItem(RANGE_DAYS_KEY, JSON.stringify({
+      holidays:rangeHolidays, include:[...rangeForceInclude],
+      exSun:document.getElementById('excludeSunday').checked,
+      exSat:document.getElementById('excludeSaturday').checked
+    }));
+  }catch(e){}
+}
+function applySavedDayRules(){
+  const d=window.__rangeDayRules; if(!d) return;
+  if(typeof d.exSun==='boolean') document.getElementById('excludeSunday').checked=d.exSun;
+  if(typeof d.exSat==='boolean') document.getElementById('excludeSaturday').checked=d.exSat;
+}
+function rangeIsWeekendExcluded(ymd){
+  const dow=new Date(ymd+'T00:00:00').getDay();
+  return (dow===0&&document.getElementById('excludeSunday').checked)||(dow===6&&document.getElementById('excludeSaturday').checked);
+}
+function rangeToggleDay(ymd){
+  if(rangeHolidays[ymd]){ delete rangeHolidays[ymd]; }
+  else if(rangeForceInclude.has(ymd)){ rangeForceInclude.delete(ymd); }
+  else if(rangeIsWeekendExcluded(ymd)){ rangeForceInclude.add(ymd); }
+  else { rangeHolidays[ymd]='Holiday'; }
+  saveRangeDays(); buildRangeCalendar();
+}
+function rangeRulesChanged(){ saveRangeDays(); buildRangeCalendar(); }
+function rangeResetOverrides(){
+  if(!Object.keys(rangeHolidays).length && !rangeForceInclude.size) return;
+  if(!confirm('Remove all holidays you marked and all Sundays/Saturdays you included?')) return;
+  rangeHolidays={}; rangeForceInclude=new Set(); saveRangeDays(); buildRangeCalendar();
+}
+function rangeRenameHoliday(ymd,val){ if(rangeHolidays[ymd]!==undefined){ rangeHolidays[ymd]=val.trim()||'Holiday'; saveRangeDays(); buildRangeCalendar(); } }
 let rngChartTrend = null;
 
 function rangeToYMD(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -2670,10 +2768,11 @@ function rangeAddHoliday(){
   const lp=document.getElementById('rangeHolidayLabel');
   if(!dp.value) return;
   rangeHolidays[dp.value]=lp.value.trim()||'Holiday';
+  rangeForceInclude.delete(dp.value);
   dp.value=''; lp.value='';
-  buildRangeCalendar();
+  saveRangeDays(); buildRangeCalendar();
 }
-function rangeRemoveHoliday(ymd){ delete rangeHolidays[ymd]; buildRangeCalendar(); }
+function rangeRemoveHoliday(ymd){ delete rangeHolidays[ymd]; saveRangeDays(); buildRangeCalendar(); }
 
 function rangeGetWorkingDays(){
   const from=document.getElementById('rangeFrom').value;
@@ -2684,7 +2783,7 @@ function rangeGetWorkingDays(){
   const days=[]; let cur=new Date(from+'T00:00:00'); const end=new Date(to+'T00:00:00');
   while(cur<=end){
     const ymd=rangeToYMD(cur); const dow=cur.getDay();
-    if(!rangeHolidays[ymd]&&!(exSun&&dow===0)&&!(exSat&&dow===6)) days.push(ymd);
+    if(!rangeHolidays[ymd]&&(rangeForceInclude.has(ymd)||!(exSun&&dow===0)&&!(exSat&&dow===6))) days.push(ymd);
     cur.setDate(cur.getDate()+1);
   }
   return days;
@@ -2693,30 +2792,46 @@ function rangeGetWorkingDays(){
 function buildRangeCalendar(){
   const from=document.getElementById('rangeFrom').value;
   const to=document.getElementById('rangeTo').value;
-  const hl=document.getElementById('rangeHolidayList');
-  hl.innerHTML=Object.entries(rangeHolidays).sort().map(([ymd,label])=>
-    `<span style="display:inline-flex;align-items:center;gap:5px;background:#FFF3E0;border:1px solid #FFB74D;border-radius:14px;padding:2px 10px;font-size:.72rem;">
-      🎌 ${rangeFmtShort(ymd)} — ${label}
-      <button onclick="rangeRemoveHoliday('${ymd}')" style="border:none;background:none;cursor:pointer;color:#E65100;font-size:11px;padding:0;">✕</button>
-    </span>`).join('');
   const wrap=document.getElementById('rangeCalendarWrap');
+  const hl=document.getElementById('rangeHolidayList');
+  const inView=ymd=>from&&to&&ymd>=from&&ymd<=to;
+  const hols=Object.entries(rangeHolidays).sort();
+  const shown=hols.filter(([d])=>inView(d)), other=hols.length-shown.length;
+  hl.innerHTML=shown.map(([ymd,label])=>
+    `<span class="hol-chip" title="Click the name to rename">🎌 ${rangeFmtShort(ymd)} —
+      <input value="${escHtml(label)}" onchange="rangeRenameHoliday('${ymd}',this.value)"/>
+      <button onclick="rangeRemoveHoliday('${ymd}')" title="Count this day again" style="border:none;background:none;cursor:pointer;color:#E65100;font-size:12px;padding:0 2px;">✕</button>
+    </span>`).join('')+(other?`<span style="font-size:.72rem;color:#aaa;align-self:center;">+${other} saved holiday(s) outside this range</span>`:'');
   if(!from||!to||from>to){ wrap.innerHTML=''; return; }
   const exSun=document.getElementById('excludeSunday').checked;
   const exSat=document.getElementById('excludeSaturday').checked;
   let cur=new Date(from+'T00:00:00'); const end=new Date(to+'T00:00:00'); const allDays=[];
   while(cur<=end){ allDays.push(rangeToYMD(cur)); cur.setDate(cur.getDate()+1); }
   const workingSet=new Set(rangeGetWorkingDays());
-  const excLabels=[];
-  if(exSun) excLabels.push('Sundays'); if(exSat) excLabels.push('Saturdays');
-  const hCount=Object.keys(rangeHolidays).length; if(hCount) excLabels.push(hCount+' holiday'+(hCount>1?'s':''));
-  let html=`<div style="margin-bottom:8px;font-size:.78rem;color:#555;"><b>${workingSet.size} working day${workingSet.size!==1?'s':''}</b> across ${allDays.length} calendar days &nbsp;·&nbsp; <span style="color:var(--crimson);">${allDays.length-workingSet.size} excluded</span>${excLabels.length?' ('+excLabels.join(', ')+')':''}</div><div style="display:flex;flex-wrap:wrap;gap:4px;">`;
-  allDays.forEach(ymd=>{
-    const exc=!workingSet.has(ymd);
-    const isSun=new Date(ymd+'T00:00:00').getDay()===0, isHol=!!rangeHolidays[ymd];
-    html+=`<div title="${isHol?rangeHolidays[ymd]:(isSun?'Sunday':'Working Day')}" style="display:inline-flex;flex-direction:column;align-items:center;background:${exc?'#f5f5f5':'#E8F5E9'};border-radius:6px;padding:4px 7px;min-width:38px;">
-      <span style="font-size:.58rem;color:#aaa;font-family:var(--font-mono);">${rangeDayName(ymd)}</span>
-      <span style="font-size:.72rem;font-weight:700;${exc?'text-decoration:line-through;color:#bbb':'color:#2E7D32'}">${ymd.slice(8)}</span>
-    </div>`;
+  const nWk=allDays.filter(d=>!rangeHolidays[d]&&!rangeForceInclude.has(d)&&rangeIsWeekendExcluded(d)).length;
+  const nHol=allDays.filter(d=>rangeHolidays[d]).length;
+  const nForce=allDays.filter(d=>rangeForceInclude.has(d)&&!rangeHolidays[d]).length;
+  const parts=[]; if(nWk) parts.push(`${nWk} ${exSun&&exSat?'weekend day':exSat?'Saturday':'Sunday'}${nWk>1?'s':''}`);
+  if(nHol) parts.push(`${nHol} holiday${nHol>1?'s':''}`);
+  let html=`<div style="font-size:.8rem;color:#555;"><b style="color:#2E7D32;">${workingSet.size} day${workingSet.size!==1?'s':''} counted</b> of ${allDays.length} calendar days &nbsp;·&nbsp; <span style="color:var(--crimson);">${allDays.length-workingSet.size} excluded</span>${parts.length?' ('+parts.join(', ')+')':''}${nForce?` &nbsp;·&nbsp; <span style="color:#1565C0;">${nForce} weekend day${nForce>1?'s':''} included by you</span>`:''}</div>
+  <div class="cal-legend"><span><i style="background:#E8F5E9;border:1px solid #C8E6C9;"></i>Counted</span><span><i style="background:#F2F2F2;"></i>Sunday/Saturday excluded</span><span><i style="background:#FFF3E0;border:1px solid #FFB74D;"></i>Holiday excluded</span><span><i style="background:#E8F5E9;box-shadow:inset 0 0 0 2px #1565C0;"></i>Weekend included by you</span><span style="color:#888;">— click a date to switch</span></div>
+  <div class="cal-months">`;
+  const months=[...new Set(allDays.map(d=>d.slice(0,7)))];
+  months.forEach(ym=>{
+    const [y,m]=ym.split('-').map(Number);
+    const first=new Date(y,m-1,1), last=new Date(y,m,0).getDate();
+    html+=`<div class="cal-month"><div class="cal-mtitle">${first.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</div><div class="cal-grid">`+
+      ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-dow">${d}</div>`).join('')+
+      '<div></div>'.repeat(first.getDay());
+    for(let dd=1;dd<=last;dd++){
+      const ymd=`${ym}-${String(dd).padStart(2,'0')}`;
+      if(!inView(ymd)){ html+=`<div class="cal-day" style="cursor:default;color:#ddd;font-weight:400;">${dd}</div>`; continue; }
+      const hol=rangeHolidays[ymd], force=rangeForceInclude.has(ymd)&&!hol;
+      const cls=hol?'hol':workingSet.has(ymd)?('inc'+(force?' force':'')):'wk';
+      const tip=hol?`${hol} — click to count this day`:force?'Weekend counted — click to exclude again':workingSet.has(ymd)?'Counted — click to mark as holiday':'Excluded — click to count this day';
+      html+=`<button type="button" class="cal-day ${cls}" title="${escHtml(tip)}" onclick="rangeToggleDay('${ymd}')">${dd}${hol?`<small>${escHtml(hol)}</small>`:''}</button>`;
+    }
+    html+='</div></div>';
   });
   wrap.innerHTML=html+'</div>';
   if(rangeData.length && !rangeSuppressPreview) buildRangePreview();
@@ -2730,7 +2845,7 @@ function parseRangeData(){
   if(!raw){ rangeData=[]; statusEl.className='parse-status'; return; }
   const lines=raw.split('\n').map(l=>l.trim()).filter(Boolean);
   if(lines.length<2){ statusEl.className='parse-status err'; statusEl.textContent='Need at least header + 1 data row.'; return; }
-  const ci={ ts:getColIdx('col_ts'), name:getColIdx('col_name'), desig:getColIdx('col_desig'), zone:getColIdx('col_zone'), insp:getColIdx('col_insp') };
+  const ci={ ts:getColIdx('col_ts'), name:getColIdx('col_name'), desig:getColIdx('col_desig'), zone:getColIdx('col_zone'), insp:getColIdx('col_insp'), photo:getColIdx('col_photo') };
   const headerRow=lines[0].toLowerCase();
   const dataStart=(headerRow.includes('timestamp')||headerRow.includes('name')||headerRow.includes('officer'))?1:0;
   const deptMap={}; REVIEW_MASTER.forEach(r=>{ deptMap[r[0]]=r[2]||'UNSPECIFIED'; });
@@ -2745,7 +2860,8 @@ function parseRangeData(){
     const zone=(cols[ci.zone]||'').trim().toUpperCase();
     const insp=(cols[ci.insp]||'').trim();
     if(!name||!insp) continue;
-    rangeData.push({ymd,name,desig,zone,insp,dept:deptMap[name]||'UNSPECIFIED'});
+    const photo=(cols[ci.photo]||'').trim();
+    rangeData.push({ymd,name,desig,zone,insp,photo,dept:deptMap[name]||'UNSPECIFIED'});
   }
   if(!rangeData.length){ statusEl.className='parse-status err'; statusEl.textContent='No valid rows found.'; return; }
   const noDate=rangeData.filter(r=>!r.ymd).length;
@@ -2773,7 +2889,7 @@ function parseRangeData(){
 }
 
 function resetRangeUI(){
-  ['rngStatsStrip','rngTrendCard','rngMidRow','rngDeptCard','rngOfficerCard','rngDefaulterCard','rngGenBar'].forEach(id=>{
+  ['rngStatsStrip','rngTrendCard','rngMidRow','rngDeptCard','rngOfficerCard','rngDefaulterCard','rngGenBar','rngRegisterCard'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.style.display='none';
   });
 }
@@ -2929,6 +3045,202 @@ function buildRangePreview(){
     : '<tr><td colspan="7" style="text-align:center;color:var(--success);padding:12px;">✔ All officers have submitted their reports</td></tr>';
 
   document.getElementById('rngGenBar').style.display='flex';
+  renderRegister();
+}
+
+/* ═══ Monthly Field Monitoring Register (Yes/No grid) ═══ */
+function regKey(n){ return String(n||'').toUpperCase().replace(/[^A-Z ]/g,' ').split(/\s+/).filter(t=>t.length>2).sort().join(' '); }
+function regCompact(n){ return String(n||'').toUpperCase().replace(/[^A-Z]/g,''); }
+function regDesigMatch(formDesig, rosterDesig){
+  const a=String(formDesig||'').toUpperCase().replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+  const b=String(rosterDesig||'').toUpperCase();
+  if(!a) return false;
+  if(a===b) return true;
+  const ab={AE:'ASSISTANT ENGINEER',JE:'JUNIOR ENGINEER',EE:'EXECUTIVE ENGINEER',AEE:'ASSISTANT EXECUTIVE ENGINEER',SI:'SANITARY INSPECTOR',SO:'SANITARY OFFICER',AC:'ASSISTANT COMMISSIONER',DC:'DEPUTY COMMISSIONER',SE:'SUPERINTENDING ENGINEER',CHO:'CITY HEALTH OFFICER'};
+  return ab[a.replace(/ /g,'')]===b;
+}
+function regResolveName(formName, formDesig, idx){
+  if(idx.exact.has(formName)) return formName;
+  const pick=list=>{
+    if(!list||!list.length) return null;
+    if(list.length===1) return list[0].name;
+    const byDesig=list.filter(o=>regDesigMatch(formDesig,o.desig));
+    return byDesig.length===1 ? byDesig[0].name : null;
+  };
+  return pick(idx.compact[regCompact(formName)]) || pick(idx.key[regKey(formName)]);
+}
+function regBuildIndex(officers){
+  const idx={exact:new Set(officers.map(o=>o.name)),compact:{},key:{}};
+  officers.forEach(o=>{
+    (idx.compact[regCompact(o.name)]=idx.compact[regCompact(o.name)]||[]).push(o);
+    (idx.key[regKey(o.name)]=idx.key[regKey(o.name)]||[]).push(o);
+  });
+  return idx;
+}
+function buildRegisterData(){
+  const days=rangeGetWorkingDays();
+  const officers=masterList.map(m=>({name:m[0],desig:m[1],dept:m[2]}));
+  const idx=regBuildIndex(officers);
+  const lastData=rangeData.reduce((m,r)=>r.ymd&&r.ymd>m?r.ymd:m,'');
+  const todayYmd=dateToYMD(new Date());
+  const cutoff=lastData&&lastData<todayYmd?lastData:todayYmd;
+  const daySet=new Set(days);
+  const hit={}, unmatched={};
+  rangeData.forEach(r=>{
+    if(!r.ymd||!daySet.has(r.ymd)) return;
+    const nm=regResolveName(r.name,r.desig,idx);
+    if(!nm){ const k=r.name+(r.desig?' ('+r.desig+')':''); unmatched[k]=(unmatched[k]||0)+1; return; }
+    hit[nm]=hit[nm]||{};
+    const prev=hit[nm][r.ymd];
+    const withPhoto=!!r.photo;
+    hit[nm][r.ymd]= prev==='Y' ? 'Y' : (withPhoto?'Y':'N');
+  });
+  const counted=days.filter(d=>d<=cutoff);
+  const rows=officers.map(o=>{
+    const cells=days.map(d=> d>cutoff ? '' : ((hit[o.name]&&hit[o.name][d]==='Y')?'Yes':'No'));
+    const yes=cells.filter(c=>c==='Yes').length;
+    return {...o,cells,total:counted.length,yes,no:counted.length-yes};
+  });
+  const perDay=days.map((d,i)=> d>cutoff ? '' : rows.filter(r=>r.cells[i]==='Yes').length);
+  const corp=(document.getElementById('corpName')||{}).value||'Salem City Municipal Corporation';
+  const from=document.getElementById('rangeFrom').value, to=document.getElementById('rangeTo').value;
+  const sameMonth=from&&to&&from.slice(0,7)===to.slice(0,7);
+  const period=sameMonth ? new Date(from+'T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})
+                         : `${fmtYMD(from)} to ${fmtYMD(to)}`;
+  const title=`${corp} - Officers Daily Morning Field Monitoring Report - ${period} (${counted.length} Days)`;
+  return {days,rows,perDay,counted:counted.length,title,unmatched,period};
+}
+function regDayLabel(d){ return d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(2,4); }
+function renderRegister(){
+  const card=document.getElementById('rngRegisterCard'); if(!card) return;
+  if(!rangeData.length||!masterList.length){ card.style.display='none'; return; }
+  const R=buildRegisterData();
+  if(!R.days.length){ card.style.display='none'; return; }
+  card.style.display='';
+  const nCols=3+R.days.length+3;
+  let h=`<table class="reg"><thead><tr><th class="reg-title" colspan="${nCols}">${escHtml(R.title)}</th></tr><tr>
+    <th>Sl.No</th><th>Name</th><th>Designation</th>${R.days.map(d=>`<th class="vd">${regDayLabel(d)}</th>`).join('')}
+    <th>Total<br>No of<br>Days</th><th>No of Days<br>Photos<br>uploaded</th><th>No of Days<br>Photos Not<br>uploaded</th></tr></thead><tbody>`;
+  R.rows.forEach((o,i)=>{
+    h+=`<tr><td>${i+1}</td><td class="n">${escHtml(o.name)}</td><td class="d">${escHtml(o.desig)}</td>`+
+      o.cells.map(c=>c==='Yes'?'<td class="y">Yes</td>':c==='No'?'<td class="no">No</td>':'<td></td>').join('')+
+      `<td class="t">${o.total}</td><td class="t" style="color:#2E7D32;">${o.yes}</td><td class="t" style="color:#A50021;">${o.no}</td></tr>`;
+  });
+  h+=`<tr class="foot"><td colspan="3" style="text-align:right;">Officers present (of ${R.rows.length})</td>${R.perDay.map(v=>`<td>${v}</td>`).join('')}<td colspan="3"></td></tr>`;
+  document.getElementById('regTableWrap').innerHTML=h+'</tbody></table>';
+  document.getElementById('regInfo').textContent=`${R.rows.length} officers · ${R.counted} days counted`;
+  const um=Object.entries(R.unmatched);
+  document.getElementById('regUnmatched').innerHTML = um.length
+    ? `⚠ ${um.length} name(s) in the pasted data could not be matched to one ticked officer and were not counted: ${um.map(([n,c])=>`<b>${escHtml(n)}</b> × ${c}`).join(', ')}. Either the officer is not in the master list, or the name matches more than one officer (e.g. PRAKASH) and the designation typed in the form doesn't settle it.`
+    : '';
+}
+
+async function generateRegisterPDF(){
+  if(!rangeData.length){ alert('Paste the month\'s data first.'); return; }
+  const R=buildRegisterData();
+  if(!R.days.length){ alert('Select a date range first.'); return; }
+  const overlay=document.getElementById('loadingOverlay'); if(overlay) overlay.classList.add('show');
+  await new Promise(res=>setTimeout(res,80));
+  try{
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:'l',unit:'mm',format:'a4'});
+    const W=297,H=210,M=8;
+    const wSl=8,wName=30,wDes=44,wTot=11,wPh=14;
+    const fixed=wSl+wName+wDes+wTot+wPh*2;
+    const wDay=Math.min(9,(W-2*M-fixed)/R.days.length);
+    const tableW=fixed+wDay*R.days.length;
+    const x0=(W-tableW)/2;
+    const titleH=7, headH=20, rowH=5.4;
+    const maxRows=Math.floor((H-2*M-titleH-headH-6)/rowH);
+    const pages=Math.max(1,Math.ceil((R.rows.length+1)/maxRows));
+    const rowsPerPage=Math.ceil((R.rows.length+1)/pages);
+    const cell=(x,y,w,h,fill)=>{ if(fill){doc.setFillColor(...fill);doc.rect(x,y,w,h,'FD');} else doc.rect(x,y,w,h); };
+    doc.setDrawColor(0); doc.setLineWidth(0.2);
+    const drawHeader=()=>{
+      let y=M;
+      cell(x0,y,tableW,titleH);
+      doc.setFont('times','bold'); doc.setFontSize(10); doc.setTextColor(0);
+      doc.text(R.title,x0+tableW/2,y+4.8,{align:'center'});
+      y+=titleH;
+      let x=x0;
+      const hc=(w,lines)=>{ cell(x,y,w,headH,[242,242,242]);
+        doc.setFontSize(7); doc.setFont('times','bold');
+        const lh=3; const sy=y+headH/2-(lines.length-1)*lh/2+1;
+        lines.forEach((t,i)=>doc.text(t,x+w/2,sy+i*lh,{align:'center'})); x+=w; };
+      hc(wSl,['Sl.No']); hc(wName,['Name']); hc(wDes,['Designation']);
+      R.days.forEach(d=>{ cell(x,y,wDay,headH,[242,242,242]); doc.setFontSize(6.5); doc.setFont('times','bold');
+        doc.text(regDayLabel(d),x+wDay/2+1.1,y+headH-2,{angle:90}); x+=wDay; });
+      hc(wTot,['Total','No of','Days']); hc(wPh,['No of Days','Photos','uploaded']); hc(wPh,['No of Days','Photos Not','uploaded']);
+      return y+headH;
+    };
+    let idx=0;
+    for(let p=0;p<pages;p++){
+      if(p) doc.addPage();
+      let y=drawHeader();
+      for(let k=0;k<rowsPerPage&&idx<=R.rows.length;k++,idx++){
+        let x=x0;
+        if(idx===R.rows.length){
+          // footer: officers present per day
+          cell(x,y,wSl+wName+wDes,rowH,[242,242,242]);
+          doc.setFont('times','bold'); doc.setFontSize(7); doc.setTextColor(0);
+          doc.text(`Officers present (of ${R.rows.length})`,x+wSl+wName+wDes-1.5,y+3.7,{align:'right'});
+          x+=wSl+wName+wDes;
+          R.perDay.forEach(v=>{ cell(x,y,wDay,rowH,[242,242,242]); doc.text(String(v),x+wDay/2,y+3.7,{align:'center'}); x+=wDay; });
+          cell(x,y,wTot+wPh*2,rowH,[242,242,242]);
+          y+=rowH; continue;
+        }
+        const o=R.rows[idx];
+        doc.setFont('times','normal'); doc.setFontSize(7); doc.setTextColor(0);
+        cell(x,y,wSl,rowH); doc.text(String(idx+1),x+wSl/2,y+3.7,{align:'center'}); x+=wSl;
+        cell(x,y,wName,rowH); doc.text(doc.splitTextToSize(o.name,wName-2)[0],x+1.2,y+3.7); x+=wName;
+        doc.setFontSize(o.desig.length>26?5.8:6.5);
+        cell(x,y,wDes,rowH); doc.text(doc.splitTextToSize(o.desig,wDes-2)[0],x+1.2,y+3.7); x+=wDes;
+        doc.setFontSize(wDay<6?5.5:6.5); doc.setFont('times','bold');
+        o.cells.forEach(c=>{
+          if(c==='Yes'){ cell(x,y,wDay,rowH,[226,240,217]); doc.setTextColor(27,61,18); doc.text('Yes',x+wDay/2,y+3.7,{align:'center'}); }
+          else if(c==='No'){ cell(x,y,wDay,rowH,[165,0,33]); doc.setTextColor(255,255,255); doc.text('No',x+wDay/2,y+3.7,{align:'center'}); }
+          else cell(x,y,wDay,rowH);
+          x+=wDay;
+        });
+        doc.setTextColor(0); doc.setFontSize(7);
+        [[wTot,o.total],[wPh,o.yes],[wPh,o.no]].forEach(([w,v])=>{ cell(x,y,w,rowH); doc.text(String(v),x+w/2,y+3.7,{align:'center'}); x+=w; });
+        y+=rowH;
+      }
+      doc.setFont('times','normal'); doc.setFontSize(7); doc.setTextColor(120);
+      doc.text(`Page ${p+1} of ${pages}`,W-M,H-4,{align:'right'});
+      doc.text('Yes = inspection submitted with photo  ·  No = not submitted / no photo',M,H-4);
+      doc.setTextColor(0);
+    }
+    doc.save(`Field_Monitoring_Register_${R.period.replace(/[^A-Za-z0-9]+/g,'_')}.pdf`);
+  }catch(e){ alert('PDF error: '+e.message); console.error(e); }
+  finally{ if(overlay) overlay.classList.remove('show'); }
+}
+
+function exportRegisterExcel(){
+  if(!rangeData.length){ alert('Paste the month\'s data first.'); return; }
+  const R=buildRegisterData();
+  const b='border:0.5pt solid #000;';
+  const nCols=3+R.days.length+3;
+  let h=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">
+  <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Register</x:Name><x:WorksheetOptions><x:Print><x:ValidPrinterInfo/><x:PaperSizeIndex>9</x:PaperSizeIndex></x:Print><x:PageSetup><x:Layout x:Orientation="Landscape"/></x:PageSetup></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+  </head><body><table style="border-collapse:collapse;font-family:'Times New Roman';font-size:9pt;">
+  <tr><td colspan="${nCols}" style="${b}font-weight:bold;text-align:center;font-size:11pt;">${escHtml(R.title)}</td></tr>
+  <tr style="height:60pt;"><td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;">Sl.No</td><td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;">Name</td><td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;">Designation</td>`+
+  R.days.map(d=>`<td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;mso-rotate:90;">${regDayLabel(d)}</td>`).join('')+
+  `<td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;white-space:normal;">Total No of Days</td><td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;white-space:normal;">No of Days Photos uploaded</td><td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;white-space:normal;">No of Days Photos Not uploaded</td></tr>`;
+  R.rows.forEach((o,i)=>{
+    h+=`<tr><td style="${b}text-align:center;">${i+1}</td><td style="${b}">${escHtml(o.name)}</td><td style="${b}">${escHtml(o.desig)}</td>`+
+      o.cells.map(c=>c==='Yes'?`<td style="${b}text-align:center;background:#E2F0D9;font-weight:bold;">Yes</td>`:c==='No'?`<td style="${b}text-align:center;background:#A50021;color:#FFFFFF;font-weight:bold;">No</td>`:`<td style="${b}"></td>`).join('')+
+      `<td style="${b}text-align:center;">${o.total}</td><td style="${b}text-align:center;">${o.yes}</td><td style="${b}text-align:center;">${o.no}</td></tr>`;
+  });
+  h+=`<tr><td colspan="3" style="${b}font-weight:bold;text-align:right;background:#F2F2F2;">Officers present (of ${R.rows.length})</td>`+
+    R.perDay.map(v=>`<td style="${b}text-align:center;font-weight:bold;background:#F2F2F2;">${v}</td>`).join('')+`<td colspan="3" style="${b}background:#F2F2F2;"></td></tr></table></body></html>`;
+  const blob=new Blob(['﻿'+h],{type:'application/vnd.ms-excel'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Field_Monitoring_Register_${R.period.replace(/[^A-Za-z0-9]+/g,'_')}.xls`;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
 }
 
 function deptMap2(name){ const m=REVIEW_MASTER.find(r=>r[0]===name); return m?m[2]:'UNSPECIFIED'; }
