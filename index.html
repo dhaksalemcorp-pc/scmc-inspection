@@ -3415,23 +3415,28 @@ function parseTs(s,fmt){
   let h=+(m[4]||0);const mi=+(m[5]||0);if(m[7]){const pm=/p/i.test(m[7]);if(pm&&h<12)h+=12;if(!pm&&h==12)h=0}
   const dt=new Date(y,mo-1,d,h,mi);return isNaN(dt)||dt.getMonth()!==mo-1?null:dt;
 }
-function detectFmt(vals){let dmy=0,mdy=0;for(const v of vals){const m=String(v).match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.]\d{2,4}/);if(!m)continue;if(+m[1]>12)dmy++;if(+m[2]>12)mdy++}return mdy>dmy?'mdy':'dmy'}
+function detectFmt(vals){let dmy=0,mdy=0;for(const v of vals){const m=String(v).match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.]\d{2,4}/);if(!m)continue;if(+m[1]>12)dmy++;if(+m[2]>12)mdy++}
+  if(mdy!==dmy) return mdy>dmy?'mdy':'dmy';
+  // Can't tell from the numbers (e.g. 12/9/2026): choose the reading whose dates are nearest to today and not in the future
+  const now=Date.now(), score=f=>{let s=0,n=0;for(const v of vals){const d=parseTs(v,f);if(!d)continue;const diff=(now-d)/864e5;s+=diff<-1?1e6:Math.abs(diff);n++}return n?s/n:Infinity};
+  return score('mdy')<score('dmy')?'mdy':'dmy'}
 
 function load(){
   const text=$('gpPaste').value.trim();$('gpMsg').textContent='';rows=[];
   if(!text){$('gpMsg').textContent='Nothing pasted yet.';return false}
   const t=parseDelim(text);const hi=t.findIndex(r=>r.some(c=>/timestamp/i.test(c)));
   if(hi<0){$('gpMsg').textContent='Could not find the heading row (it should contain “Timestamp”). Copy the whole tab including row 1.';return false}
-  const H=t[hi].map(h=>h.trim().toLowerCase());const col=re=>H.findIndex(h=>re.test(h));
-  const c={ts:col(/timestamp/),off:col(/name of the officer|your name/),des:col(/designation/),wat:col(/watered/),guard:col(/tree guard/),dead:col(/any saplings dead/),cnt:col(/how many/),photo:col(/photo/),rem:col(/remarks/)};
+  const H=t[hi].map(h=>h.trim().toLowerCase());
+  const cols=re=>H.map((h,i)=>re.test(h)?i:-1).filter(i=>i>=0);
+  const c={ts:cols(/timestamp/)[0]??-1,off:cols(/name of the officer|officer name|officer's name|your name|^name$/),des:cols(/designation/),wat:cols(/watered/),guard:cols(/tree guard/),dead:cols(/any saplings dead/),cnt:cols(/how many/),photo:cols(/photo/),rem:cols(/remarks/)};
   const locs=H.map((h,i)=>/^location/.test(h)?i:-1).filter(i=>i>=0);
   const data=t.slice(hi+1);let fmt=$('gpFmt').value;if(fmt=='auto')fmt=detectFmt(data.map(r=>r[c.ts]));
-  const g=(r,i)=>i>=0?(r[i]||'').trim():'';let bad=0;const unknown=[];
+  const g=(r,ix)=>{for(const i of ix){const v=(r[i]||'').trim();if(v)return v}return ''};let bad=0;const unknown=[];
   rows=data.map(r=>{const dt=parseTs(r[c.ts],fmt);if(!dt){bad++;return null}
     let loc='';for(const i of locs)if((r[i]||'').trim())loc=r[i].trim();
     const id=(loc.match(/Z\d-\d\d/)||[])[0];if(!id||!byId[id])unknown.push(loc||'(blank)');
     return {dt,day:key(dt),time:pad(dt.getHours()%12||12)+':'+pad(dt.getMinutes())+(dt.getHours()<12?' AM':' PM'),id:byId[id]?id:null,loc,off:g(r,c.off).toUpperCase(),des:g(r,c.des).toUpperCase(),wat:g(r,c.wat),guard:g(r,c.guard),dead:g(r,c.dead),cnt:parseInt(g(r,c.cnt))||0,photo:g(r,c.photo),rem:g(r,c.rem)}}).filter(Boolean);
-  const notes=[];if(bad)notes.push(bad+' row(s) skipped: date not readable.');if(unknown.length)notes.push(unknown.length+' row(s) have a location not in the site list and were not counted.');
+  const notes=[];if(!c.off.length)notes.push('No “Name of the officer” column found in the pasted heading row.');if(bad)notes.push(bad+' row(s) skipped: date not readable.');if(unknown.length)notes.push(unknown.length+' row(s) have a location not in the site list and were not counted.');
   $('gpMsg').textContent=notes.join(' ');
   try{localStorage.setItem('gp_paste',text)}catch(e){}
   return true;
