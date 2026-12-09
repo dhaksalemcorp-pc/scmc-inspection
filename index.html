@@ -277,6 +277,56 @@ tr:hover td{background:#E3F2FD;}
 }
 @keyframes spin{to{transform:rotate(360deg);}}
 
+/* ═══ Green Plantation report ═══ */
+.gp-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start;}
+@media(max-width:820px){.gp-grid{grid-template-columns:minmax(0,1fr);}}
+.gp-grid textarea{width:100%;height:150px;border:1.5px solid var(--crimson-border);border-radius:6px;padding:10px;font-family:var(--font-mono);font-size:.72rem;background:#FAFCFF;resize:vertical;}
+.gp-ctrl{display:grid;gap:10px;}
+.gp-ctrl label{display:grid;gap:4px;font-size:.72rem;font-weight:700;color:var(--crimson);letter-spacing:.5px;text-transform:uppercase;font-family:var(--font-head);}
+.gp-seg{display:flex;border:1.5px solid var(--crimson);border-radius:6px;overflow:hidden;}
+.gp-seg button{flex:1;padding:8px 10px;border:none;background:white;color:var(--crimson);font-family:var(--font-head);font-weight:700;font-size:.85rem;cursor:pointer;}
+.gp-seg button.on{background:var(--crimson);color:white;}
+.gp-msg{margin-top:10px;font-size:.78rem;color:var(--warn);background:var(--warn-bg);border-radius:6px;padding:8px 12px;}
+.gp-msg:empty{display:none;}
+.gp-paper-wrap{background:#E9EEF5;padding:18px;border-radius:8px;overflow-x:auto;}
+#gpReport{background:white;color:#000;font-family:'Times New Roman',Times,serif;max-width:1060px;margin:0 auto;padding:26px 30px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:13px;line-height:1.35;}
+#gpReport .gp-head{display:flex;align-items:center;gap:14px;border-bottom:2.5px double #000;padding-bottom:10px;margin-bottom:12px;}
+#gpReport .gp-head img{width:58px;height:58px;object-fit:contain;}
+#gpReport .gp-head .t1{font-size:19px;font-weight:700;letter-spacing:.5px;}
+#gpReport .gp-head .t2{font-size:15px;font-weight:700;margin-top:2px;}
+#gpReport .gp-head .t3{font-size:12px;margin-top:3px;}
+#gpReport .gp-head .meta{margin-left:auto;text-align:right;font-size:12px;line-height:1.6;}
+#gpReport h3{font-size:14px;font-weight:700;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.3px;}
+#gpReport table{border-collapse:collapse;width:100%;font-size:12px;}
+#gpReport th,#gpReport td{border:1px solid #6E6E6E;padding:3px 6px;vertical-align:top;}
+#gpReport thead th{background:#EDEDED;color:#000;font-weight:700;text-align:center;font-family:'Times New Roman',Times,serif;letter-spacing:0;text-transform:none;position:static;}
+#gpReport tbody tr,#gpReport tbody tr:nth-child(even),#gpReport tbody tr:hover{background:#fff;}
+#gpReport td{background:#fff;color:#000;font-family:'Times New Roman',Times,serif;}
+#gpReport td.c{text-align:center;} #gpReport td.r{text-align:right;white-space:nowrap;} #gpReport .nw{white-space:nowrap;}
+#gpReport tr.zone td{background:#F5F5F5;font-weight:700;}
+#gpReport tr.tot td{background:#EDEDED;font-weight:700;}
+#gpReport td.ok{background:#E2F0D9;color:#1B3D12;font-weight:700;text-align:center;}
+#gpReport td.no{background:#A50021;color:#fff;font-weight:700;text-align:center;}
+#gpReport td.warn{background:#FFF2CC;}
+#gpReport .kv td{width:16.6%;text-align:center;}
+#gpReport .kv .big{font-size:20px;font-weight:700;display:block;}
+#gpReport .kv .lbl{font-size:11px;}
+#gpReport a{color:#0B4FA8;}
+#gpReport .grid th.vd{writing-mode:vertical-rl;transform:rotate(180deg);height:52px;padding:2px 1px;font-size:10px;}
+#gpReport .grid td{padding:2px 3px;font-size:11px;}
+#gpReport .note{font-size:11px;color:#333;margin-top:4px;}
+#gpReport .sign{display:flex;justify-content:space-between;margin-top:34px;font-size:12px;}
+#gpReport .empty{color:#555;font-style:italic;padding:6px 0;}
+.gp-wa{white-space:pre-wrap;background:#F4FBF6;border:1px dashed #9CCBA9;border-radius:6px;padding:12px;font-size:.82rem;max-height:340px;overflow:auto;font-family:var(--font-body);}
+@media print{
+  body.gp-printing *{visibility:hidden!important;}
+  body.gp-printing #gpReport, body.gp-printing #gpReport *{visibility:visible!important;}
+  body.gp-printing #gpReport{position:absolute;left:0;top:0;width:100%;max-width:none;box-shadow:none;padding:0;margin:0;}
+  body.gp-printing #gpReport tr{break-inside:avoid;}
+  body.gp-printing #gpReport h3{break-after:avoid;}
+  body.gp-printing{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+
 /* Clickable working-day calendar */
 .cal-months{display:flex;flex-wrap:wrap;gap:16px;}
 .cal-month{border:1px solid var(--line);border-radius:8px;padding:10px;background:white;}
@@ -366,6 +416,9 @@ table.reg tr.foot td{background:#F2F2F2;font-weight:700;font-family:var(--font-m
       <button id="modeRange"
         style="padding:5px 20px;border:none;border-left:1.5px solid rgba(255,255,255,.3);font-family:var(--font-head);font-size:.82rem;font-weight:700;cursor:pointer;letter-spacing:.5px;background:transparent;color:rgba(255,255,255,.6);transition:all .2s;"
         onclick="setMode('range')">📆 DATE RANGE</button>
+      <button id="modePlant"
+        style="padding:5px 20px;border:none;border-left:1.5px solid rgba(255,255,255,.3);font-family:var(--font-head);font-size:.82rem;font-weight:700;cursor:pointer;letter-spacing:.5px;background:transparent;color:rgba(255,255,255,.6);transition:all .2s;"
+        onclick="setMode('plant')">🌳 GREEN PLANTATION</button>
     </div>
   </div>
   <div class="tabs-bar" style="padding:0 16px;">
@@ -382,6 +435,9 @@ table.reg tr.foot td{background:#F2F2F2;font-weight:700;font-family:var(--font-m
     </div>
     <div id="rangeTabs" style="display:none;">
       <button class="tab-btn" id="tbtn-range" onclick="switchTab('range')">📆 Date Range Report</button>
+    </div>
+    <div id="plantTabs" style="display:none;">
+      <button class="tab-btn" id="tbtn-plant" onclick="switchTab('plant')">🌳 Green Plantation Report</button>
     </div>
   </div>
 </div>
@@ -995,63 +1051,128 @@ table.reg tr.foot td{background:#F2F2F2;font-weight:700;font-family:var(--font-m
   </div>
 
 </div><!-- /tab-range -->
+
+<!-- TAB: GREEN PLANTATION -->
+<div class="tab-panel" id="tab-plant">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon"><svg viewBox="0 0 16 16"><path d="M8 1C5 4 4 6 4 8a4 4 0 008 0c0-2-1-4-4-7zM7.5 12h1v3h-1z" fill="white"/></svg></div>
+      <h2>GREEN PLANTATION – PASTE FORM ANSWERS</h2>
+      <span id="gpStamp" style="margin-left:auto;font-size:.75rem;color:#666;"></span>
+    </div>
+    <div class="card-body">
+      <div class="gp-grid">
+        <div>
+          <p class="paste-hint" style="margin-bottom:8px;">Open the answers sheet <b>Green Plantation – Sites and Daily Updates</b> → <b>Form Responses 1</b> tab → click any cell → <b>Ctrl+A</b> → <b>Ctrl+C</b> → paste below (<b>Ctrl+V</b>). Include the heading row. A CSV downloaded from the sheet also works.</p>
+          <textarea id="gpPaste" placeholder="Timestamp	Zone	Location – Zone 1 – Suramangalam	…"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn btn-primary" onclick="gpGenerate(true)">Generate Report</button>
+            <label class="btn btn-outline" style="display:inline-block;cursor:pointer;">Load CSV file<input type="file" accept=".csv,.tsv,.txt" style="display:none;" onchange="gpLoadFile(this)"/></label>
+            <button class="btn btn-outline" onclick="gpClear()" style="color:#999;border-color:#ccc;">Clear</button>
+          </div>
+          <div id="gpMsg" class="gp-msg"></div>
+        </div>
+        <div class="gp-ctrl">
+          <label>Report type
+            <div class="gp-seg"><button id="gpVDaily" class="on" onclick="gpSetView('daily')">Daily Report</button><button id="gpVRange" onclick="gpSetView('range')">Date Range Report</button></div>
+          </label>
+          <label id="gpDayBox">Report date<input type="date" class="date-input" id="gpDay" onchange="gpGenerate(false)"/></label>
+          <div id="gpRangeBox" style="display:none;grid-template-columns:1fr 1fr;gap:10px;">
+            <label>From<input type="date" class="date-input" id="gpFrom" onchange="gpGenerate(false)"/></label>
+            <label>To<input type="date" class="date-input" id="gpTo" onchange="gpGenerate(false)"/></label>
+          </div>
+          <label>Date format in the sheet
+            <select class="input-sm" id="gpFmt" onchange="gpGenerate(true)"><option value="auto">Detect automatically</option><option value="dmy">Day first (09/12/2026)</option><option value="mdy">Month first (12/09/2026)</option></select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="gpReportCard" style="display:none;">
+    <div class="card-head">
+      <div class="card-icon"><svg viewBox="0 0 16 16"><path d="M3 1h7l3 3v11H3z" fill="none" stroke="white" stroke-width="1.3"/><path d="M5 7h6M5 9.5h6M5 12h4" stroke="white" stroke-width="1.2"/></svg></div>
+      <h2>REPORT</h2>
+      <div style="margin-left:auto;display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="gpPrint()">🖨 Print / Save as PDF</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="paste-hint" style="margin-bottom:10px;">This is the report exactly as it will print. In the print window choose <b>Save as PDF</b> as the printer to get a PDF. The WhatsApp message below is kept separate and is not printed.</p>
+      <div class="gp-paper-wrap"><div id="gpReport"></div></div>
+    </div>
+  </div>
+
+  <div class="card" id="gpWaCard" style="display:none;">
+    <div class="card-head" style="background:linear-gradient(90deg,#E8F5EE,white);">
+      <div class="card-icon" style="background:#1A6B3A;"><svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 00-5.6 9.8L1.5 14.5l3.3-.9A6.5 6.5 0 108 1.5z" fill="none" stroke="white" stroke-width="1.3"/></svg></div>
+      <h2 style="color:#1A6B3A;">WHATSAPP MESSAGE FOR THE GROUP <span style="font-weight:400;font-size:.75rem;color:#888;">(separate – not part of the printed report)</span></h2>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+        <span id="gpCopied" style="font-size:.75rem;color:#1A6B3A;"></span>
+        <button class="btn btn-primary" style="background:#1A6B3A;border-color:#1A6B3A;" onclick="gpCopyWA()">Copy message</button>
+      </div>
+    </div>
+    <div class="card-body"><div class="gp-wa" id="gpWa"></div></div>
+  </div>
+</div><!-- /tab-plant -->
 </div><!-- /app-body -->
 
 <script>
 const DEFAULT_ROSTER = [
-  ["MAHESHWARI","DEPUTY COMMISSIONER","GENERAL"],
-  ["SELVANAYAGAM","SUPERINTENDING ENGINEER","ENGINEERING"],
-  ["GNANAVEL","EXECUTIVE ENGINEER","ENGINEERING"],
-  ["GOMATHI","EXECUTIVE ENGINEER","ENGINEERING"],
-  ["MADHAVASANKAR","EXECUTIVE ENGINEER","ENGINEERING"],
-  ["RAJA","EXECUTIVE ENGINEER","ENGINEERING"],
-  ["SEKAR","EXECUTIVE ENGINEER","ENGINEERING"],
-  ["S.K.SUGANTHI","EXECUTIVE ENGINEER","ENGINEERING"],
-  ["RAM KUMAR","CITY HEALTH OFFICER","PUBLIC HEALTH"],
+  ["G.KANNAN","DEPUTY COMMISSIONER","GENERAL"],
+  ["C.K.SEKAR","ASSISTANT COMMISSIONER","GENERAL"],
+  ["KUMARESAN","ASSISTANT COMMISSIONER","REVENUE"],
   ["EGARAJ","ASSISTANT COMMISSIONER","GENERAL"],
   ["SUBRAMANIYAN","ASSISTANT COMMISSIONER","GENERAL"],
   ["AMSAVENI","ASSISTANT COMMISSIONER","GENERAL"],
-  ["K.SUDHA","ASSISTANT COMMISSIONER","GENERAL"],
-  ["KUMARESAN","ASSISTANT COMMISSIONER","REVENUE"],
+  ["SUDHA","ASSISTANT COMMISSIONER","GENERAL"],
+  ["RAM KUMAR","CITY HEALTH OFFICER","PUBLIC HEALTH"],
+  ["SELVANAYAGAM","SUPERINTENDING ENGINEER","ENGINEERING"],
+  ["JAYALAKSHMI","EXECUTIVE ENGINEER","ENGINEERING"],
+  ["GNANVEL","EXECUTIVE ENGINEER","ENGINEERING"],
+  ["MADHAVASANKAR","EXECUTIVE ENGINEER","ENGINEERING"],
+  ["SEKAR","EXECUTIVE ENGINEER","ENGINEERING"],
+  ["RAJA","EXECUTIVE ENGINEER","ENGINEERING"],
+  ["S.K.SUGANTHI","EXECUTIVE ENGINEER","ENGINEERING"],
   ["THANGAMANI","ASSISTANT EXECUTIVE ENGINEER","TOWNPLANNING"],
   ["SENTHIL KUMAR","ASSISTANT EXECUTIVE ENGINEER","ENGINEERING"],
   ["DIVYA","ASSISTANT ENGINEER","TOWNPLANNING"],
-  ["SASEDHARAN","ASSISTANT ENGINEER","TOWNPLANNING"],
-  ["EZHILARASI","ASSISTANT ENGINEER","TOWNPLANNING"],
-  ["IMAYAVARAMBAN","ASSISTANT ENGINEER","TOWNPLANNING"],
   ["KAVIYARAJ","ASSISTANT ENGINEER","ENGINEERING"],
-  ["SIVAKUMAR","ASSISTANT ENGINEER","ENGINEERING"],
+  ["MURUGAVEL","ASSISTANT ENGINEER","ENGINEERING"],
   ["NAVANEDHAN","JUNIOR ENGINEER","ENGINEERING"],
   ["RISHINADHAN","ASSISTANT ENGINEER","ENGINEERING"],
-  ["MURUGAVEL","ASSISTANT ENGINEER","ENGINEERING"],
-  ["BALASUBRAMANIYAM","ASSISTANT ENGINEER","ENGINEERING"],
+  ["SIVAKUMAR","ASSISTANT ENGINEER","ENGINEERING"],
   ["ANBUSELVI","ASSISTANT ENGINEER","ENGINEERING"],
-  ["ELANKAVI","JUNIOR ENGINEER","ENGINEERING"],
+  ["SASEDHARAN","ASSISTANT ENGINEER","TOWNPLANNING"],
   ["SRINIVASAN","ASSISTANT ENGINEER","ENGINEERING"],
   ["SUBASH SUNDAR","ASSISTANT ENGINEER","ENGINEERING"],
-  ["MALAR","ASSISTANT ENGINEER","ENGINEERING"],
   ["BALASUBRAMANI","JUNIOR ENGINEER","ENGINEERING"],
+  ["R.BALASUBRAMANIYAN","ASSISTANT ENGINEER","ENGINEERING"],
   ["CHANDRASEKARAN","ASSISTANT ENGINEER","ENGINEERING"],
+  ["EZHILARASI","ASSISTANT ENGINEER","TOWNPLANNING"],
+  ["MALAR","ASSISTANT ENGINEER","ENGINEERING"],
+  ["DINESH RAJ","ASSISTANT ENGINEER","ENGINEERING"],
+  ["ELANKAVI","ASSISTANT ENGINEER","ENGINEERING"],
+  ["IMAYAVARAMBAN","ASSISTANT ENGINEER","TOWNPLANNING"],
   ["R.PRAKASH","JUNIOR ENGINEER","ENGINEERING"],
   ["SENTHAMARAI","ASSISTANT ENGINEER","ENGINEERING"],
-  ["DINESH RAJ","ASSISTANT ENGINEER","ENGINEERING"],
-  ["NALLASAMY","SANITARY OFFICER","PUBLIC HEALTH"],
+  ["NALLUSAMY","SANITARY OFFICER","PUBLIC HEALTH"],
   ["KANNAN","SANITARY OFFICER","PUBLIC HEALTH"],
   ["RAMAKRISHNAN","SANITARY OFFICER","PUBLIC HEALTH"],
+  ["BOOBALAN","SANITARY OFFICER","PUBLIC HEALTH"],
   ["SIVANAGNAMOORTHY","SANITARY INSPECTOR","PUBLIC HEALTH"],
   ["UMAMAHESWARI","SANITARY INSPECTOR","PUBLIC HEALTH"],
+  ["K.PRAKASH","SANITARY INSPECTOR","PUBLIC HEALTH"],
   ["KESAVARAJ","SANITARY INSPECTOR","PUBLIC HEALTH"],
-  ["PUNITHARASU","SANITARY INSPECTOR","PUBLIC HEALTH"],
   ["MANIDURGADEVI","SANITARY INSPECTOR","PUBLIC HEALTH"],
-  ["SIDDESWARAN","SANITARY INSPECTOR","PUBLIC HEALTH"],
-  ["S.GOPINATH","SANITARY INSPECTOR","PUBLIC HEALTH"],
-  ["RITHISHKUMAR","SANITARY INSPECTOR","PUBLIC HEALTH"],
+  ["PUNITHARASU","SANITARY INSPECTOR","PUBLIC HEALTH"],
   ["ITHIKASAN","SANITARY INSPECTOR","PUBLIC HEALTH"],
-  ["SATHISHKUMAR","SANITARY INSPECTOR","PUBLIC HEALTH"],
+  ["RITHISHKUMAR","SANITARY INSPECTOR","PUBLIC HEALTH"],
+  ["S.GOPINATH","SANITARY INSPECTOR","PUBLIC HEALTH"],
   ["INIYA","SANITARY INSPECTOR","PUBLIC HEALTH"],
   ["NIRMALKUMAR","SANITARY INSPECTOR","PUBLIC HEALTH"],
-  ["VIMALA","SANITARY INSPECTOR","PUBLIC HEALTH"],
-  ["K.PRAKASH","SANITARY INSPECTOR","PUBLIC HEALTH"],
+  ["SATHISHKUMAR","SANITARY INSPECTOR","PUBLIC HEALTH"],
+  ["VIMALA","SANITARY INSPECTOR","PUBLIC HEALTH"]
 ];
 
 /* ── Officer roster: saved permanently in this browser (localStorage) ── */
@@ -1060,17 +1181,33 @@ let masterList = [];      // ticked (tracked) officers only: [name, desig, dept]
 let REVIEW_MASTER = [];   // every officer with department: [name, desig, dept]
 let rosterSaveOk = true;
 const rosterUI = { '':{q:'',dept:'ALL'}, 'w':{q:'',dept:'ALL'} };
+const __hadSavedRoster = !!loadRoster();
 let roster = loadRoster() || defaultRoster();
 /* One-time roster updates — also applied to a list already saved in this browser */
 const ROSTER_PATCHES = [
   { id:1, add:[["NALLASAMY","SANITARY OFFICER","PUBLIC HEALTH"],["KANNAN","SANITARY OFFICER","PUBLIC HEALTH"],["RAMAKRISHNAN","SANITARY OFFICER","PUBLIC HEALTH"]], remove:["SARAVANAN"] },
   { id:2, add:[["K.SUDHA","ASSISTANT COMMISSIONER","GENERAL","AMSAVENI"]] },
   { id:3, add:[["S.K.SUGANTHI","EXECUTIVE ENGINEER","ENGINEERING","SEKAR"]], remove:["OBULI SUNDAR","SUMATHI"] },
+  /* 09 Dec 2026: list aligned to TMS login list (06 Dec 2026) and the Google Form spellings */
+  { id:4, replaceAll:true,
+    rename:{"GNANAVEL":"GNANVEL","K.SUDHA":"SUDHA","BALASUBRAMANIYAM":"R.BALASUBRAMANIYAN","NALLASAMY":"NALLUSAMY"},
+    remove:["MAHESHWARI","SIDDESWARAN","GOMATHI","SARAVANAN","OBULI SUNDAR","SUMATHI"] },
 ];
 (function applyRosterPatches(){
   let done=0; try{ done=parseInt(localStorage.getItem(ROSTER_KEY+'_patch')||'0',10)||0; }catch(e){}
+  if(!__hadSavedRoster) done=Math.max(...ROSTER_PATCHES.map(pt=>pt.id));  // fresh list is already up to date
   let changed=false;
   ROSTER_PATCHES.filter(pt=>pt.id>done).forEach(pt=>{
+    if(pt.replaceAll){
+      const rn=pt.rename||{}, rm=new Set(pt.remove||[]);
+      const oldActive={};
+      roster.forEach(o=>{ oldActive[rn[o.name]||o.name]=o.active; });
+      const fresh=defaultRoster();
+      fresh.forEach(o=>{ if(oldActive[o.name]!==undefined) o.active=oldActive[o.name]; });
+      const freshNames=new Set(fresh.map(o=>o.name));
+      const custom=roster.filter(o=>{ const n=rn[o.name]||o.name; return !freshNames.has(n)&&!rm.has(o.name); });
+      roster=fresh.concat(custom); changed=true; done=pt.id; return;
+    }
     const rm=new Set(pt.remove||[]);
     const before=roster.length; roster=roster.filter(o=>!rm.has(o.name)); if(roster.length!==before) changed=true;
     (pt.add||[]).forEach(([n,d,dp,after])=>{ if(!roster.some(o=>o.name===n)){
@@ -1138,15 +1275,17 @@ function setMode(mode){
   const isWeekly = mode === 'weekly';
   const isReview = mode === 'review';
   const isRange  = mode === 'range';
+  const isPlant  = mode === 'plant';
   const md = document.getElementById('modeDaily');
   const mw = document.getElementById('modeWeekly');
   const mr = document.getElementById('modeReview');
   const mg = document.getElementById('modeRange');
-  [md,mw,mr,mg].forEach(b=>{ if(b){ b.style.background='transparent'; b.style.color='rgba(255,255,255,.6)'; }});
-  const active = isDaily?md:isWeekly?mw:isReview?mr:mg;
+  const mp = document.getElementById('modePlant');
+  [md,mw,mr,mg,mp].forEach(b=>{ if(b){ b.style.background='transparent'; b.style.color='rgba(255,255,255,.6)'; }});
+  const active = isDaily?md:isWeekly?mw:isReview?mr:isPlant?mp:mg;
   if(active){ active.style.background='white'; active.style.color='#0D47A1'; }
   const badge = document.getElementById('modeBadgeVal');
-  if(badge) badge.textContent = isDaily?'Daily':isWeekly?'Weekly':isReview?'Review':'Date Range';
+  if(badge) badge.textContent = isDaily?'Daily':isWeekly?'Weekly':isReview?'Review':isPlant?'Green Plantation':'Date Range';
   const dt = document.getElementById('dailyTabs');
   const wt = document.getElementById('weeklyTabs');
   const rt = document.getElementById('reviewTabs');
@@ -1155,7 +1294,9 @@ function setMode(mode){
   if(wt) wt.style.display = isWeekly ? 'flex' : 'none';
   if(rt) rt.style.display = isReview ? 'flex' : 'none';
   if(gt) gt.style.display = isRange  ? 'flex' : 'none';
-  switchTab(isDaily?'setup':isWeekly?'weekly':isReview?'review':'range');
+  const pt = document.getElementById('plantTabs');
+  if(pt) pt.style.display = isPlant ? 'flex' : 'none';
+  switchTab(isDaily?'setup':isWeekly?'weekly':isReview?'review':isPlant?'plant':'range');
   if(isReview) updateReviewDate();
 }
 
@@ -2447,7 +2588,6 @@ function parseReviewData(){
     statusEl.className='parse-status err'; statusEl.textContent='Need at least a header row + 1 data row.';
     return;
   }
-  // Reuse the same column mapping configured in the Paste Data (Daily) tab.
   const ci = {
     ts:   getColIdx('col_ts'),
     name: getColIdx('col_name'),
@@ -2870,7 +3010,6 @@ function parseRangeData(){
   let inRange=rangeData.filter(r=>r.ymd&&wd.has(r.ymd)).length;
   let autoNote='';
   if(!inRange && dates.length){
-    // Nothing falls in the selected range — jump to the month of the latest reported date
     const last=new Date(dates[dates.length-1]+'T00:00:00');
     const f=rangeToYMD(new Date(last.getFullYear(),last.getMonth(),1));
     const t=rangeToYMD(new Date(last.getFullYear(),last.getMonth()+1,0));
@@ -3180,7 +3319,6 @@ async function generateRegisterPDF(){
       for(let k=0;k<rowsPerPage&&idx<=R.rows.length;k++,idx++){
         let x=x0;
         if(idx===R.rows.length){
-          // footer: officers present per day
           cell(x,y,wSl+wName+wDes,rowH,[242,242,242]);
           doc.setFont('times','bold'); doc.setFontSize(7); doc.setTextColor(0);
           doc.text(`Officers present (of ${R.rows.length})`,x+wSl+wName+wDes-1.5,y+3.7,{align:'right'});
@@ -3242,6 +3380,204 @@ function exportRegisterExcel(){
   document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
 }
+
+/* ═══════════ GREEN PLANTATION REPORT ═══════════ */
+(function(){
+const SITES=[
+['Z1-01','Zone 1 – Suramangalam','Ashok Nagar',3,230],['Z1-02','Zone 1 – Suramangalam','Emerald Garden',3,50],['Z1-03','Zone 1 – Suramangalam','Anthonipuram',20,75],['Z1-04','Zone 1 – Suramangalam','Ezhil Nagar',21,200],['Z1-05','Zone 1 – Suramangalam','Poonga Nagar',21,85],['Z1-06','Zone 1 – Suramangalam','New Bus Stand Area',26,500],
+['Z2-01','Zone 2 – Hasthampatty','Kumaran Garden',4,700],['Z2-02','Zone 2 – Hasthampatty','NDS Nagar',4,300],['Z2-03','Zone 2 – Hasthampatty','Azhagar Nagar',4,500],['Z2-04','Zone 2 – Hasthampatty','Padayappa Layout',5,300],['Z2-05','Zone 2 – Hasthampatty','Madura Garden',5,400],
+['Z3-01','Zone 3 – Ammapet','SK Township, Thathampatti',36,78],['Z3-02','Zone 3 – Ammapet','Ammapet Ward Office, near Malaria Office',40,25],['Z3-03','Zone 3 – Ammapet','Varma City, Mannarpalaiyam Pirivu – Spot 1',9,80],['Z3-04','Zone 3 – Ammapet','Thillai Nagar Main Road',11,10],['Z3-05','Zone 3 – Ammapet','Varma City, Mannarpalaiyam Pirivu – Spot 2',9,232],['Z3-06','Zone 3 – Ammapet','Thillai Nagar 1st Cross',11,10],['Z3-07','Zone 3 – Ammapet','Selva Nagar Main Road',37,13],['Z3-08','Zone 3 – Ammapet','Selva Nagar Railway Track',37,6],['Z3-09','Zone 3 – Ammapet','Ammapet Ward Office – Spot 1',40,80],['Z3-10','Zone 3 – Ammapet','Vaikalpattarai Bio Plant',9,80],['Z3-11','Zone 3 – Ammapet','Sengalanai Road – Spot 1',10,10],['Z3-12','Zone 3 – Ammapet','Sengalanai Road – Spot 2',10,10],['Z3-13','Zone 3 – Ammapet','Thillai Nagar 2nd Cross',11,10],['Z3-14','Zone 3 – Ammapet','KN Colony Vinayagar Kovil',37,19],['Z3-15','Zone 3 – Ammapet','CMK Nagar Corporation Park',10,30],['Z3-16','Zone 3 – Ammapet','KN Colony Govt School',37,6],['Z3-17','Zone 3 – Ammapet','Kadalor Main Road, near Govt School',37,18],['Z3-18','Zone 3 – Ammapet','Kadalor Main Road, near Weighbridge',37,6],['Z3-19','Zone 3 – Ammapet','Selva Nagar',37,98],['Z3-20','Zone 3 – Ammapet','Thillai Nagar 5th Cross',11,10],['Z3-21','Zone 3 – Ammapet','Modern Builders Street',11,10],['Z3-22','Zone 3 – Ammapet','Ammapet Ward Office – Spot 2',40,null],['Z3-23','Zone 3 – Ammapet','Ammapet Ward Office – Spot 3',40,null],['Z3-24','Zone 3 – Ammapet','Ammapet Ward Office – Spot 4',40,null],['Z3-25','Zone 3 – Ammapet','Ammapet Ward Office – Spot 5',40,null],
+['Z4-01','Zone 4 – Kondalampatti','Panamarathupatti',null,500]];
+const ZONES=[...new Set(SITES.map(s=>s[1]))];
+const byId=Object.fromEntries(SITES.map(s=>[s[0],{id:s[0],zone:s[1],name:s[2],div:s[3],trees:s[4]}]));
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let view='daily', rows=[], lastRaw='', waText='';
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const nice=k=>{const [y,m,d]=k.split('-');return d+'.'+m+'.'+y};
+const treesTxt=n=>n==null?'–':String(n);
+
+function parseDelim(text){
+  const d=text.split('\n')[0].includes('\t')?'\t':',';const out=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch=='"'){if(text[i+1]=='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch=='"'&&f==='')q=true;else if(ch==d){row.push(f);f=''}
+    else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&text[i+1]=='\n')i++;row.push(f);out.push(row);row=[];f=''}
+    else f+=ch}
+  if(f!==''||row.length){row.push(f);out.push(row)}
+  return out.filter(r=>r.some(c=>c.trim()!==''));
+}
+function parseTs(s,fmt){
+  const m=String(s).trim().match(/^(\d{1,4})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?)?/);
+  if(!m)return null;let a=+m[1],b=+m[2],c=+m[3],y,mo,d;
+  if(m[1].length==4){y=a;mo=b;d=c}else{y=c<100?2000+c:c;if(fmt=='mdy'){mo=a;d=b}else{d=a;mo=b}}
+  let h=+(m[4]||0);const mi=+(m[5]||0);if(m[7]){const pm=/p/i.test(m[7]);if(pm&&h<12)h+=12;if(!pm&&h==12)h=0}
+  const dt=new Date(y,mo-1,d,h,mi);return isNaN(dt)||dt.getMonth()!==mo-1?null:dt;
+}
+function detectFmt(vals){let dmy=0,mdy=0;for(const v of vals){const m=String(v).match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.]\d{2,4}/);if(!m)continue;if(+m[1]>12)dmy++;if(+m[2]>12)mdy++}return mdy>dmy?'mdy':'dmy'}
+
+function load(){
+  const text=$('gpPaste').value.trim();$('gpMsg').textContent='';rows=[];
+  if(!text){$('gpMsg').textContent='Nothing pasted yet.';return false}
+  const t=parseDelim(text);const hi=t.findIndex(r=>r.some(c=>/timestamp/i.test(c)));
+  if(hi<0){$('gpMsg').textContent='Could not find the heading row (it should contain “Timestamp”). Copy the whole tab including row 1.';return false}
+  const H=t[hi].map(h=>h.trim().toLowerCase());const col=re=>H.findIndex(h=>re.test(h));
+  const c={ts:col(/timestamp/),off:col(/name of the officer|your name/),des:col(/designation/),wat:col(/watered/),guard:col(/tree guard/),dead:col(/any saplings dead/),cnt:col(/how many/),photo:col(/photo/),rem:col(/remarks/)};
+  const locs=H.map((h,i)=>/^location/.test(h)?i:-1).filter(i=>i>=0);
+  const data=t.slice(hi+1);let fmt=$('gpFmt').value;if(fmt=='auto')fmt=detectFmt(data.map(r=>r[c.ts]));
+  const g=(r,i)=>i>=0?(r[i]||'').trim():'';let bad=0;const unknown=[];
+  rows=data.map(r=>{const dt=parseTs(r[c.ts],fmt);if(!dt){bad++;return null}
+    let loc='';for(const i of locs)if((r[i]||'').trim())loc=r[i].trim();
+    const id=(loc.match(/Z\d-\d\d/)||[])[0];if(!id||!byId[id])unknown.push(loc||'(blank)');
+    return {dt,day:key(dt),time:pad(dt.getHours()%12||12)+':'+pad(dt.getMinutes())+(dt.getHours()<12?' AM':' PM'),id:byId[id]?id:null,loc,off:g(r,c.off).toUpperCase(),des:g(r,c.des).toUpperCase(),wat:g(r,c.wat),guard:g(r,c.guard),dead:g(r,c.dead),cnt:parseInt(g(r,c.cnt))||0,photo:g(r,c.photo),rem:g(r,c.rem)}}).filter(Boolean);
+  const notes=[];if(bad)notes.push(bad+' row(s) skipped: date not readable.');if(unknown.length)notes.push(unknown.length+' row(s) have a location not in the site list and were not counted.');
+  $('gpMsg').textContent=notes.join(' ');
+  try{localStorage.setItem('gp_paste',text)}catch(e){}
+  return true;
+}
+const issuesOf=r=>{const x=[];if(/^no$/i.test(r.wat))x.push('Not watered');if(r.guard&&!/all good/i.test(r.guard))x.push('Tree guard: '+r.guard);if(/^yes$/i.test(r.dead))x.push('Saplings dead/missing'+(r.cnt?' ('+r.cnt+')':''));return x};
+const links=p=>p?p.split(/[,\s]+/).filter(u=>/^https?:/.test(u)).map((u,i)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">Photo'+(i?' '+(i+1):'')+'</a>').join(', '):'–';
+const pct=(a,b)=>b?Math.round(a*100/b)+'%':'–';
+
+function header(title,line){
+  const logo=(document.querySelector('.logo-wrap img')||{}).src||'';
+  const corp=((document.getElementById('corpName')||{}).value||'Salem City Municipal Corporation').toUpperCase();
+  const now=new Date();
+  return '<div class="gp-head">'+(logo?'<img src="'+logo+'" alt="">':'')+
+    '<div><div class="t1">'+esc(corp)+'</div><div class="t2">'+esc(title)+'</div><div class="t3">'+esc(line)+'</div></div>'+
+    '<div class="meta">Generated: '+nice(key(now))+' '+pad(now.getHours())+':'+pad(now.getMinutes())+'<br>4 Zones · '+SITES.length+' planted sites</div></div>';
+}
+function footer(){
+  const prep=(document.getElementById('preparedBy')||{}).value||'';
+  return '<div class="sign"><div>Source: Green Plantation daily photo form (Google Form responses)</div><div style="text-align:center;min-width:200px;">'+(prep?'Prepared by<br><br><b>'+esc(prep)+'</b>':'')+'</div></div>';
+}
+
+function daily(){
+  const day=$('gpDay').value; if(!day) return '<p class="empty">Choose a report date.</p>';
+  const today=rows.filter(r=>r.day==day&&r.id);const done={};today.forEach(r=>{(done[r.id]=done[r.id]||[]).push(r)});
+  const pend=SITES.filter(s=>!done[s[0]]);const iss=today.filter(r=>issuesOf(r).length);
+  const lost=today.reduce((a,r)=>a+(/^yes$/i.test(r.dead)?r.cnt:0),0);
+  const nDone=Object.keys(done).length;
+  let h=header('GREEN PLANTATION – DAILY PHOTO MONITORING REPORT','Report date: '+nice(day)+' ('+new Date(day+'T00:00').toLocaleDateString('en-IN',{weekday:'long'})+')');
+  h+='<h3>1. Summary</h3><table class="kv"><tr>'+
+    '<td><span class="big">'+SITES.length+'</span><span class="lbl">Total planted sites</span></td>'+
+    '<td><span class="big">'+nDone+'</span><span class="lbl">Sites updated</span></td>'+
+    '<td><span class="big">'+pend.length+'</span><span class="lbl">Sites pending</span></td>'+
+    '<td><span class="big">'+pct(nDone,SITES.length)+'</span><span class="lbl">Coverage</span></td>'+
+    '<td><span class="big">'+iss.length+'</span><span class="lbl">Entries needing action</span></td>'+
+    '<td><span class="big">'+lost+'</span><span class="lbl">Saplings dead / missing</span></td></tr></table>';
+  h+='<h3>2. Zone-wise status</h3><table><thead><tr><th>Sl.No</th><th>Zone</th><th>Sites</th><th>Updated</th><th>Pending</th><th>% Updated</th><th>Saplings dead / missing</th></tr></thead><tbody>'+
+    ZONES.map((z,i)=>{const s=SITES.filter(x=>x[1]==z),u=s.filter(x=>done[x[0]]).length,dd=today.filter(r=>byId[r.id].zone==z&&/^yes$/i.test(r.dead)).reduce((a,r)=>a+r.cnt,0);
+      return '<tr><td class="c">'+(i+1)+'</td><td>'+esc(z)+'</td><td class="c">'+s.length+'</td><td class="c">'+u+'</td><td class="c">'+(s.length-u)+'</td><td class="c">'+pct(u,s.length)+'</td><td class="c">'+dd+'</td></tr>'}).join('')+
+    '<tr class="tot"><td></td><td>Total</td><td class="c">'+SITES.length+'</td><td class="c">'+nDone+'</td><td class="c">'+pend.length+'</td><td class="c">'+pct(nDone,SITES.length)+'</td><td class="c">'+lost+'</td></tr></tbody></table>';
+  h+='<h3>3. Site-wise status</h3><table><thead><tr><th>Sl.No</th><th>Site ID</th><th>Location</th><th>Div.</th><th>Status</th><th>Officer</th><th>Time</th><th>Watered</th><th>Tree guard</th><th>Dead</th><th>Photo</th></tr></thead><tbody>';
+  let n=0;
+  ZONES.forEach(z=>{h+='<tr class="zone"><td colspan="11">'+esc(z)+'</td></tr>';
+    SITES.filter(s=>s[1]==z).forEach(s=>{n++;const d=done[s[0]];const e=d?d[d.length-1]:null;const bad=e&&issuesOf(e).length;
+      h+='<tr><td class="c">'+n+'</td><td class="c nw">'+s[0]+'</td><td>'+esc(s[2])+'</td><td class="c">'+(s[3]??'–')+'</td>'+
+        (e?'<td class="ok">Updated</td><td>'+esc(e.off)+(d.length>1?' <i>(+'+(d.length-1)+')</i>':'')+'</td><td class="c nw">'+e.time+'</td><td class="c'+(/^no$/i.test(e.wat)?' warn':'')+'">'+esc(e.wat||'–')+'</td><td class="'+(e.guard&&!/all good/i.test(e.guard)?'warn':'')+'">'+esc(e.guard||'–')+'</td><td class="c'+(/^yes$/i.test(e.dead)?' warn':'')+'">'+(/^yes$/i.test(e.dead)?(e.cnt||'Yes'):'No')+'</td><td class="nw">'+links(e.photo)+'</td>'
+           :'<td class="no">Pending</td><td colspan="6" class="c" style="color:#777;">No update received</td>')+'</tr>';});});
+  h+='</tbody></table>';
+  h+='<h3>4. Action required</h3>'+(iss.length?'<table><thead><tr><th>Sl.No</th><th>Site</th><th>Officer</th><th>Issue reported</th><th>Remarks</th><th>Photo</th></tr></thead><tbody>'+
+    iss.map((r,i)=>'<tr><td class="c">'+(i+1)+'</td><td>'+r.id+' – '+esc(byId[r.id].name)+'<br><small>'+esc(byId[r.id].zone)+'</small></td><td>'+esc(r.off)+(r.des?'<br><small>'+esc(r.des)+'</small>':'')+'</td><td class="warn">'+esc(issuesOf(r).join('; '))+'</td><td>'+esc(r.rem||'–')+'</td><td class="nw">'+links(r.photo)+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">No issues reported in today\'s updates.</p>');
+  h+='<h3>5. Sites pending update</h3>'+(pend.length?'<table><thead><tr><th style="width:26%">Zone</th><th>No.</th><th>Sites pending</th></tr></thead><tbody>'+
+    ZONES.map(z=>{const p=pend.filter(s=>s[1]==z);return p.length?'<tr><td>'+esc(z)+'</td><td class="c">'+p.length+'</td><td>'+p.map(s=>s[0]+' '+esc(s[2])).join('; ')+'</td></tr>':''}).join('')+'</tbody></table>':'<p class="empty">All sites updated.</p>');
+  h+=footer();
+  // WhatsApp text (kept outside the report)
+  let wa='*Green Plantation – Daily Photo Update ('+nice(day)+')*\n\nUpdated: '+nDone+'/'+SITES.length+' sites\n';
+  ZONES.forEach(z=>{const s=SITES.filter(x=>x[1]==z),u=s.filter(x=>done[x[0]]).length;wa+='• '+z+': '+u+'/'+s.length+'\n'});
+  if(pend.length){wa+='\n*Pending sites:*\n';ZONES.forEach(z=>{const p=pend.filter(s=>s[1]==z);if(p.length)wa+='\n'+z+':\n'+p.map(s=>'  - '+s[0]+' '+s[2]).join('\n')+'\n'});wa+='\nKindly upload today\'s photos in the form.'}
+  else wa+='\nAll sites updated. Thank you all.';
+  if(iss.length)wa+='\n\n*Needs attention:*\n'+iss.map(r=>'- '+r.id+' '+byId[r.id].name+': '+issuesOf(r).join('; ')).join('\n');
+  waText=wa;
+  return h;
+}
+
+function range(){
+  const f=$('gpFrom').value,t=$('gpTo').value;if(!f||!t||f>t) return '<p class="empty">Choose a valid From and To date.</p>';
+  const days=[];for(let d=new Date(f+'T00:00');key(d)<=t;d.setDate(d.getDate()+1))days.push(key(d));
+  if(days.length>62) return '<p class="empty">Please choose 62 days or fewer.</p>';
+  const R=rows.filter(r=>r.id&&r.day>=f&&r.day<=t);const has={};R.forEach(r=>has[r.id+'|'+r.day]=1);
+  const slots=SITES.length*days.length,filled=Object.keys(has).length;
+  const maxDead={};R.forEach(r=>{if(/^yes$/i.test(r.dead))maxDead[r.id]=Math.max(maxDead[r.id]||0,r.cnt)});
+  const iss=R.filter(r=>issuesOf(r).length);
+  const deadTot=Object.values(maxDead).reduce((a,b)=>a+b,0);
+  let h=header('GREEN PLANTATION – PHOTO MONITORING REPORT','Period: '+nice(f)+' to '+nice(t)+' ('+days.length+' days)');
+  h+='<h3>1. Summary</h3><table class="kv"><tr>'+
+    '<td><span class="big">'+days.length+'</span><span class="lbl">Days in period</span></td>'+
+    '<td><span class="big">'+filled+' / '+slots+'</span><span class="lbl">Site-days updated</span></td>'+
+    '<td><span class="big">'+pct(filled,slots)+'</span><span class="lbl">Coverage</span></td>'+
+    '<td><span class="big">'+R.length+'</span><span class="lbl">Entries received</span></td>'+
+    '<td><span class="big">'+iss.length+'</span><span class="lbl">Entries needing action</span></td>'+
+    '<td><span class="big">'+deadTot+'</span><span class="lbl">Saplings dead / missing*</span></td></tr></table>';
+  h+='<h3>2. Zone-wise status</h3><table><thead><tr><th>Sl.No</th><th>Zone</th><th>Sites</th><th>Site-days expected</th><th>Site-days updated</th><th>% Updated</th><th>Saplings dead / missing*</th></tr></thead><tbody>'+
+    ZONES.map((z,i)=>{const s=SITES.filter(x=>x[1]==z);const u=s.reduce((a,x)=>a+days.filter(d=>has[x[0]+'|'+d]).length,0);const dd=s.reduce((a,x)=>a+(maxDead[x[0]]||0),0);
+      return '<tr><td class="c">'+(i+1)+'</td><td>'+esc(z)+'</td><td class="c">'+s.length+'</td><td class="c">'+s.length*days.length+'</td><td class="c">'+u+'</td><td class="c">'+pct(u,s.length*days.length)+'</td><td class="c">'+dd+'</td></tr>'}).join('')+
+    '<tr class="tot"><td></td><td>Total</td><td class="c">'+SITES.length+'</td><td class="c">'+slots+'</td><td class="c">'+filled+'</td><td class="c">'+pct(filled,slots)+'</td><td class="c">'+deadTot+'</td></tr></tbody></table>';
+  const dl=d=>d.slice(8,10)+'.'+d.slice(5,7);
+  h+='<h3>3. Site-by-day register</h3><table class="grid"><thead><tr><th>Sl.No</th><th>Site</th>'+days.map(d=>'<th class="vd">'+dl(d)+'</th>').join('')+'<th>Days updated</th><th>%</th><th>Dead*</th></tr></thead><tbody>';
+  let n=0;
+  ZONES.forEach(z=>{h+='<tr class="zone"><td colspan="'+(days.length+5)+'">'+esc(z)+'</td></tr>';
+    SITES.filter(s=>s[1]==z).forEach(s=>{n++;const u=days.filter(d=>has[s[0]+'|'+d]).length,dd=maxDead[s[0]]||0;
+      h+='<tr><td class="c">'+n+'</td><td class="nw">'+s[0]+' '+esc(s[2])+'</td>'+days.map(d=>has[s[0]+'|'+d]?'<td class="ok">Yes</td>':'<td class="no">No</td>').join('')+'<td class="c">'+u+'/'+days.length+'</td><td class="c">'+pct(u,days.length)+'</td><td class="c">'+dd+'</td></tr>';});});
+  h+='<tr class="tot"><td colspan="2" style="text-align:right;">Sites updated (of '+SITES.length+')</td>'+days.map(d=>'<td class="c">'+SITES.filter(s=>has[s[0]+'|'+d]).length+'</td>').join('')+'<td colspan="3"></td></tr></tbody></table>'+
+    '<div class="note">Yes = photo received for the site that day · No = not received. *Dead = highest count reported for the site in the period.</div>';
+  const off={};R.forEach(r=>{const k=r.off||'(no name)';off[k]=off[k]||{n:0,des:r.des,days:new Set(),sites:new Set(),iss:0};off[k].n++;off[k].days.add(r.day);off[k].sites.add(r.id);if(issuesOf(r).length)off[k].iss++});
+  h+='<h3>4. Officer-wise entries</h3>'+(R.length?'<table><thead><tr><th>Sl.No</th><th>Officer</th><th>Designation</th><th>Entries</th><th>Days active</th><th>Sites covered</th><th>Issues reported</th></tr></thead><tbody>'+
+    Object.entries(off).sort((a,b)=>b[1].n-a[1].n).map(([k,v],i)=>'<tr><td class="c">'+(i+1)+'</td><td>'+esc(k)+'</td><td>'+esc(v.des)+'</td><td class="c">'+v.n+'</td><td class="c">'+v.days.size+'</td><td class="c">'+v.sites.size+'</td><td class="c">'+v.iss+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">No entries in this period.</p>');
+  h+='<h3>5. Issues reported during the period</h3>'+(iss.length?'<table><thead><tr><th>Sl.No</th><th>Date</th><th>Site</th><th>Officer</th><th>Issue reported</th><th>Remarks</th></tr></thead><tbody>'+
+    iss.slice().sort((a,b)=>a.dt-b.dt).map((r,i)=>'<tr><td class="c">'+(i+1)+'</td><td class="c nw">'+nice(r.day)+'</td><td>'+r.id+' – '+esc(byId[r.id].name)+'</td><td>'+esc(r.off)+'</td><td class="warn">'+esc(issuesOf(r).join('; '))+'</td><td>'+esc(r.rem||'–')+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">No issues reported in this period.</p>');
+  h+=footer();
+  waText='';
+  return h;
+}
+
+function render(){
+  if(!rows.length){ $('gpReportCard').style.display='none'; $('gpWaCard').style.display='none'; return; }
+  $('gpStamp').textContent=rows.length+' entries loaded';
+  $('gpReport').innerHTML = view=='daily' ? daily() : range();
+  $('gpReportCard').style.display='';
+  $('gpWaCard').style.display = (view=='daily' && waText) ? '' : 'none';
+  $('gpWa').textContent=waText; $('gpCopied').textContent='';
+}
+window.gpGenerate=function(reload){
+  const text=$('gpPaste').value.trim();
+  if(reload || text!==lastRaw){
+    const isNew=text!==lastRaw; lastRaw=text;
+    if(!load()){ render(); return; }
+    if(rows.length && isNew){
+      const last=rows.map(r=>r.day).sort().pop();
+      $('gpDay').value=last; $('gpTo').value=last;
+      const d=new Date(last+'T00:00'); d.setDate(d.getDate()-6); $('gpFrom').value=key(d);
+    }
+    if(!rows.length) $('gpMsg').textContent=($('gpMsg').textContent+' No readable rows found.').trim();
+  }
+  render();
+};
+window.gpSetView=function(v){
+  view=v; $('gpVDaily').classList.toggle('on',v=='daily'); $('gpVRange').classList.toggle('on',v=='range');
+  $('gpDayBox').style.display=v=='daily'?'':'none'; $('gpRangeBox').style.display=v=='range'?'grid':'none';
+  if(rows.length) render();
+};
+window.gpClear=function(){ $('gpPaste').value=''; lastRaw=''; rows=[]; $('gpMsg').textContent=''; $('gpStamp').textContent=''; render(); try{localStorage.removeItem('gp_paste')}catch(e){} };
+window.gpLoadFile=function(inp){ const f=inp.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ $('gpPaste').value=rd.result; gpGenerate(true); inp.value=''; }; rd.readAsText(f); };
+window.gpCopyWA=async function(){
+  try{ await navigator.clipboard.writeText(waText); $('gpCopied').textContent='✔ Copied – paste it in the WhatsApp group.'; }
+  catch(e){ const s=getSelection(),r=document.createRange(); r.selectNodeContents($('gpWa')); s.removeAllRanges(); s.addRange(r); $('gpCopied').textContent='Text selected – press Ctrl+C.'; }
+};
+window.gpPrint=function(){
+  let st=document.getElementById('gpPageStyle');
+  if(!st){ st=document.createElement('style'); st.id='gpPageStyle'; document.head.appendChild(st); }
+  st.textContent='@media print{@page{size:A4 '+(view=='range'?'landscape':'portrait')+';margin:10mm;}}';
+  document.body.classList.add('gp-printing');
+  const done=()=>{ document.body.classList.remove('gp-printing'); window.removeEventListener('afterprint',done); };
+  window.addEventListener('afterprint',done);
+  try{ window.print(); }catch(e){ done(); }
+  setTimeout(()=>{ if(!window.matchMedia('print').matches) done(); },1500);
+};
+document.addEventListener('DOMContentLoaded',()=>{ try{ const s=localStorage.getItem('gp_paste'); if(s && document.getElementById('gpPaste')){ document.getElementById('gpPaste').value=s; gpGenerate(true); } }catch(e){} });
+})();
 
 function deptMap2(name){ const m=REVIEW_MASTER.find(r=>r[0]===name); return m?m[2]:'UNSPECIFIED'; }
 
