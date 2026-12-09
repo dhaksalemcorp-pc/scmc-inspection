@@ -3462,7 +3462,7 @@ function daily(){
   let h=header('GREEN PLANTATION – DAILY PHOTO MONITORING REPORT','Report date: '+nice(day)+' ('+new Date(day+'T00:00').toLocaleDateString('en-IN',{weekday:'long'})+')');
   h+='<h3>1. Summary</h3><table class="kv"><tr>'+
     '<td><span class="big">'+SITES.length+'</span><span class="lbl">Total planted sites</span></td>'+
-    '<td><span class="big">'+nDone+'</span><span class="lbl">Sites updated</span></td>'+
+    '<td><span class="big">'+nDone+'</span><span class="lbl">Sites updated<br>by '+new Set(today.map(r=>r.off||'?')).size+' officer(s)</span></td>'+
     '<td><span class="big">'+pend.length+'</span><span class="lbl">Sites pending</span></td>'+
     '<td><span class="big">'+pct(nDone,SITES.length)+'</span><span class="lbl">Coverage</span></td>'+
     '<td><span class="big">'+iss.length+'</span><span class="lbl">Entries needing action</span></td>'+
@@ -3471,7 +3471,14 @@ function daily(){
     ZONES.map((z,i)=>{const s=SITES.filter(x=>x[1]==z),u=s.filter(x=>done[x[0]]).length,dd=today.filter(r=>byId[r.id].zone==z&&/^yes$/i.test(r.dead)).reduce((a,r)=>a+r.cnt,0);
       return '<tr><td class="c">'+(i+1)+'</td><td>'+esc(z)+'</td><td class="c">'+s.length+'</td><td class="c">'+u+'</td><td class="c">'+(s.length-u)+'</td><td class="c">'+pct(u,s.length)+'</td><td class="c">'+dd+'</td></tr>'}).join('')+
     '<tr class="tot"><td></td><td>Total</td><td class="c">'+SITES.length+'</td><td class="c">'+nDone+'</td><td class="c">'+pend.length+'</td><td class="c">'+pct(nDone,SITES.length)+'</td><td class="c">'+lost+'</td></tr></tbody></table>';
-  h+='<h3>3. Site-wise status</h3><table><thead><tr><th>Sl.No</th><th>Site ID</th><th>Location</th><th>Div.</th><th>Status</th><th>Officer</th><th>Time</th><th>Watered</th><th>Tree guard</th><th>Dead</th><th>Photo</th></tr></thead><tbody>';
+  const offMap={};
+  today.forEach(r=>{const k=r.off||'(name not given)';const o=offMap[k]=offMap[k]||{des:r.des,zones:new Set(),sites:new Set(),n:0,first:r.dt,last:r.dt,iss:0};
+    o.n++;o.sites.add(r.id);o.zones.add(byId[r.id].zone.replace(/ –.*/,''));if(r.dt<o.first)o.first=r.dt;if(r.dt>o.last)o.last=r.dt;if(issuesOf(r).length)o.iss++;if(!o.des&&r.des)o.des=r.des;});
+  const tm=d=>pad(d.getHours()%12||12)+':'+pad(d.getMinutes())+(d.getHours()<12?' AM':' PM');
+  const offList=Object.entries(offMap).sort((a,b)=>b[1].sites.size-a[1].sites.size||a[0].localeCompare(b[0]));
+  h+='<h3>3. Officers who updated today ('+offList.length+')</h3>'+(offList.length?'<table><thead><tr><th>Sl.No</th><th>Officer</th><th>Designation</th><th>Zone</th><th>Sites updated</th><th>Sites</th><th>Time</th><th>Issues reported</th></tr></thead><tbody>'+
+    offList.map(([k,o],i)=>'<tr><td class="c">'+(i+1)+'</td><td class="nw"><b>'+esc(k)+'</b></td><td>'+esc(o.des||'–')+'</td><td class="nw">'+esc([...o.zones].join(', '))+'</td><td class="c">'+o.sites.size+'</td><td>'+[...o.sites].sort().join(', ')+'</td><td class="c nw">'+(o.first-o.last?tm(o.first)+' – '+tm(o.last):tm(o.first))+'</td><td class="c'+(o.iss?' warn':'')+'">'+o.iss+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">No officer has updated on this date.</p>');
+  h+='<h3>4. Site-wise status</h3><table><thead><tr><th>Sl.No</th><th>Site ID</th><th>Location</th><th>Div.</th><th>Status</th><th>Officer</th><th>Time</th><th>Watered</th><th>Tree guard</th><th>Dead</th><th>Photo</th></tr></thead><tbody>';
   let n=0;
   ZONES.forEach(z=>{h+='<tr class="zone"><td colspan="11">'+esc(z)+'</td></tr>';
     SITES.filter(s=>s[1]==z).forEach(s=>{n++;const d=done[s[0]];const e=d?d[d.length-1]:null;const bad=e&&issuesOf(e).length;
@@ -3479,14 +3486,14 @@ function daily(){
         (e?'<td class="ok">Updated</td><td>'+esc(e.off)+(d.length>1?' <i>(+'+(d.length-1)+')</i>':'')+'</td><td class="c nw">'+e.time+'</td><td class="c'+(/^no$/i.test(e.wat)?' warn':'')+'">'+esc(e.wat||'–')+'</td><td class="'+(e.guard&&!/all good/i.test(e.guard)?'warn':'')+'">'+esc(e.guard||'–')+'</td><td class="c'+(/^yes$/i.test(e.dead)?' warn':'')+'">'+(/^yes$/i.test(e.dead)?(e.cnt||'Yes'):'No')+'</td><td class="nw">'+links(e.photo)+'</td>'
            :'<td class="no">Pending</td><td colspan="6" class="c" style="color:#777;">No update received</td>')+'</tr>';});});
   h+='</tbody></table>';
-  h+='<h3>4. Action required</h3>'+(iss.length?'<table><thead><tr><th>Sl.No</th><th>Site</th><th>Officer</th><th>Issue reported</th><th>Remarks</th><th>Photo</th></tr></thead><tbody>'+
+  h+='<h3>5. Action required</h3>'+(iss.length?'<table><thead><tr><th>Sl.No</th><th>Site</th><th>Officer</th><th>Issue reported</th><th>Remarks</th><th>Photo</th></tr></thead><tbody>'+
     iss.map((r,i)=>'<tr><td class="c">'+(i+1)+'</td><td>'+r.id+' – '+esc(byId[r.id].name)+'<br><small>'+esc(byId[r.id].zone)+'</small></td><td>'+esc(r.off)+(r.des?'<br><small>'+esc(r.des)+'</small>':'')+'</td><td class="warn">'+esc(issuesOf(r).join('; '))+'</td><td>'+esc(r.rem||'–')+'</td><td class="nw">'+links(r.photo)+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">No issues reported in today\'s updates.</p>');
-  h+='<h3>5. Sites pending update</h3>'+(pend.length?'<table><thead><tr><th style="width:26%">Zone</th><th>No.</th><th>Sites pending</th></tr></thead><tbody>'+
+  h+='<h3>6. Sites pending update</h3>'+(pend.length?'<table><thead><tr><th style="width:26%">Zone</th><th>No.</th><th>Sites pending</th></tr></thead><tbody>'+
     ZONES.map(z=>{const p=pend.filter(s=>s[1]==z);return p.length?'<tr><td>'+esc(z)+'</td><td class="c">'+p.length+'</td><td>'+p.map(s=>s[0]+' '+esc(s[2])).join('; ')+'</td></tr>':''}).join('')+'</tbody></table>':'<p class="empty">All sites updated.</p>');
   h+=footer();
   // WhatsApp text (kept outside the report)
   let wa='*Green Plantation – Daily Photo Update ('+nice(day)+')*\n\nUpdated: '+nDone+'/'+SITES.length+' sites\n';
-  ZONES.forEach(z=>{const s=SITES.filter(x=>x[1]==z),u=s.filter(x=>done[x[0]]).length;wa+='• '+z+': '+u+'/'+s.length+'\n'});
+  ZONES.forEach(z=>{const s=SITES.filter(x=>x[1]==z),u=s.filter(x=>done[x[0]]).length;const who=[...new Set(today.filter(r=>byId[r.id].zone==z).map(r=>r.off).filter(Boolean))];wa+='• '+z+': '+u+'/'+s.length+(who.length?' – updated by '+who.join(', '):'')+'\n'});
   if(pend.length){wa+='\n*Pending sites:*\n';ZONES.forEach(z=>{const p=pend.filter(s=>s[1]==z);if(p.length)wa+='\n'+z+':\n'+p.map(s=>'  - '+s[0]+' '+s[2]).join('\n')+'\n'});wa+='\nKindly upload today\'s photos in the form.'}
   else wa+='\nAll sites updated. Thank you all.';
   if(iss.length)wa+='\n\n*Needs attention:*\n'+iss.map(r=>'- '+r.id+' '+byId[r.id].name+': '+issuesOf(r).join('; ')).join('\n');
