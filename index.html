@@ -367,6 +367,20 @@ table.reg td.no{background:#A50021;color:#fff;font-weight:600;}
 table.reg td.t{font-family:var(--font-mono);font-weight:700;}
 table.reg tr.foot td{background:#F2F2F2;font-weight:700;font-family:var(--font-mono);}
 
+/* Sheet connection card */
+.conn{border:2px solid #0D47A1;}
+.conn .card-head{background:linear-gradient(90deg,#0D47A1,#1565C0);}
+.conn .card-head h2{color:#fff;}
+.conn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+.conn-row label{font-size:.78rem;font-weight:700;color:#0D47A1;font-family:var(--font-head);letter-spacing:.5px;}
+.conn-msg{font-size:.8rem;padding:8px 12px;border-radius:6px;background:#F0F7FF;color:#1A1A2E;margin-top:6px;}
+.conn-msg.ok{background:var(--success-bg);color:var(--success);}
+.conn-msg.err{background:var(--warn-bg);color:var(--warn);}
+.btn-big{padding:10px 20px;font-size:.92rem;}
+table.reg td.lv{background:#BFBFBF;color:#222;font-weight:600;}
+table.reg td.od{background:#BDD7EE;color:#0B3A6B;font-weight:600;}
+table.reg td.h{background:#EFEFEF;color:#888;}
+table.reg th.hd{background:#D9D9D9;}
 /* Roster (officer master list) */
 .roster-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
 .roster-summary{font-size:.76rem;color:#666;margin-bottom:8px;}
@@ -449,6 +463,37 @@ table.reg tr.foot td{background:#F2F2F2;font-weight:700;font-family:var(--font-m
 </div>
 
 <div class="app-body">
+
+<!-- SHEET CONNECTION (no copy-paste) -->
+<div class="card conn" id="connCard">
+  <div class="card-head">
+    <div class="card-icon" style="background:#fff;"><svg viewBox="0 0 16 16"><path d="M2 2h12v12H2z" fill="#0D47A1"/><path d="M4 6h8M4 9h8M4 12h5" stroke="white" stroke-width="1.2"/></svg></div>
+    <h2>LIVE DATA FROM GOOGLE SHEET</h2>
+    <span id="connWhen" style="margin-left:auto;font-size:.75rem;color:#E3F2FD;"></span>
+  </div>
+  <div class="card-body">
+    <div class="conn-row" id="connKeyRow">
+      <label>ACCESS KEY</label>
+      <input type="password" class="input-sm" id="connKey" placeholder="Enter the access key (asked only once on this computer)" style="max-width:340px;" onkeydown="if(event.key==='Enter')connSaveKey()"/>
+      <button class="btn btn-outline btn-xs" onclick="connSaveKey()">Save key</button>
+      <button class="btn btn-outline btn-xs" id="connForget" onclick="connForgetKey()" style="display:none;color:#999;border-color:#ccc;">Forget key</button>
+    </div>
+    <div class="conn-row">
+      <label>MONTH</label>
+      <input type="month" class="date-input" id="connMonth"/>
+      <button class="btn btn-primary btn-big" onclick="connLoad()">&#10227; Load latest data</button>
+      <button class="btn btn-success btn-big" onclick="connRegister('pdf')">&#11015; Generate Register PDF</button>
+      <button class="btn btn-outline" onclick="connRegister('xls')">&#11015; Register Excel</button>
+    </div>
+    <div class="conn-row">
+      <label>OFFICER LIST</label>
+      <button class="btn btn-outline btn-xs" onclick="connLoadRoster(true)">&#10227; Get list from sheet</button>
+      <button class="btn btn-outline btn-xs" onclick="connSaveRoster()">&#128190; Save my ticks to sheet</button>
+      <span style="font-size:.72rem;color:#888;">The sheet list is shared by every computer and by the /Field-Inspection-Report command.</span>
+    </div>
+    <div class="conn-msg" id="connMsg">Press <b>Load latest data</b>: all modes (Daily, Weekly, Review, Date Range) fill automatically &mdash; no copy-paste needed. Copy-paste still works as before.</div>
+  </div>
+</div>
 
 <!-- TAB 1: SETUP -->
 <div class="tab-panel active" id="tab-setup">
@@ -1041,7 +1086,7 @@ table.reg tr.foot td{background:#F2F2F2;font-weight:700;font-family:var(--font-m
       <span id="regInfo" style="margin-left:auto;font-size:.75rem;color:#666;"></span>
     </div>
     <div class="card-body">
-      <p class="paste-hint" style="margin-bottom:10px;">One row per ticked officer, in master-list order. <b>Yes</b> = inspection submitted with photo that day · <b style="color:#A50021;">No</b> = not submitted (or no photo) · blank = date after the latest date in the pasted data. Date columns follow the working-day calendar above (untick "Exclude Sundays" to show all days of the month).</p>
+      <p class="paste-hint" style="margin-bottom:10px;">One row per ticked officer. <b>Yes</b> = inspection with photo · <b style="color:#A50021;">No</b> = not submitted · <b>L</b> = leave · <b>OD</b> = other duty · <b>H</b> = Government holiday (TN G.O.) or a date you marked as holiday in the calendar above. Every day, Sundays included, is a working day. From 24.12.2026 an inspection counts as Yes only if submitted 5:00 AM – 12:00 PM. Leave / OD appear after <b>Load latest data</b>.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <button class="btn btn-primary" onclick="generateRegisterPDF()">&#8595; Register PDF</button>
         <button class="btn btn-outline" onclick="exportRegisterExcel()">&#8595; Register Excel</button>
@@ -1178,7 +1223,9 @@ const DEFAULT_ROSTER = [
   ["INIYA","SANITARY INSPECTOR","PUBLIC HEALTH"],
   ["NIRMALKUMAR","SANITARY INSPECTOR","PUBLIC HEALTH"],
   ["SATHISHKUMAR","SANITARY INSPECTOR","PUBLIC HEALTH"],
-  ["VIMALA","SANITARY INSPECTOR","PUBLIC HEALTH"]
+  ["VIMALA","SANITARY INSPECTOR","PUBLIC HEALTH"],
+  ["A.GOPINATH","SANITARY INSPECTOR","PUBLIC HEALTH"],
+  ["ANAND","SANITARY INSPECTOR","PUBLIC HEALTH"]
 ];
 
 /* ── Officer roster: saved permanently in this browser (localStorage) ── */
@@ -1215,6 +1262,8 @@ const ROSTER_PATCHES = [
   /* 16 Dec 2026: report sections GENERAL / ENGINEERING / PUBLIC HEALTH / TOWN PLANNING */
   { id:5, setDept:{"KUMARESAN":"GENERAL"} },
   { id:6, setDept:{"JAYALAKSHMI":"TOWNPLANNING"} },
+  /* 23 Dec 2026 */
+  { id:7, add:[["A.GOPINATH","SANITARY INSPECTOR","PUBLIC HEALTH"],["ANAND","SANITARY INSPECTOR","PUBLIC HEALTH"]] },
 ];
 (function applyRosterPatches(){
   let done=0; try{ done=parseInt(localStorage.getItem(ROSTER_KEY+'_patch')||'0',10)||0; }catch(e){}
@@ -3088,7 +3137,9 @@ function parseRangeData(){
     const insp=(cols[ci.insp]||'').trim();
     if(!name||!insp) continue;
     const photo=(cols[ci.photo]||'').trim();
-    rangeData.push({ymd,name,desig,zone,insp,photo,dept:deptMap[name]||'UNSPECIFIED'});
+    const tm=(cols[ci.ts]||'').match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?/);
+    let mins=null; if(tm){ let hh=+tm[1]; if(tm[3]){ const pm=/p/i.test(tm[3]); if(pm&&hh<12) hh+=12; if(!pm&&hh===12) hh=0; } mins=hh*60+(+tm[2]); }
+    rangeData.push({ymd,name,desig,zone,insp,photo,mins,dept:deptMap[name]||'UNSPECIFIED'});
   }
   if(!rangeData.length){ statusEl.className='parse-status err'; statusEl.textContent='No valid rows found.'; return; }
   const noDate=rangeData.filter(r=>!r.ymd).length;
@@ -3303,8 +3354,20 @@ function regBuildIndex(officers){
   });
   return idx;
 }
+/* Tamil Nadu public holidays - G.O.(Ms.) No.708, Public (Miscellaneous) Dept, 11.11.2025. Add next year's list here. */
+const TN_HOLIDAYS={'2026-01-01':"New Year's Day",'2026-01-15':'Pongal','2026-01-16':'Thiruvalluvar Day','2026-01-17':'Uzhavar Thirunal','2026-01-26':'Republic Day','2026-02-01':'Thai Poosam','2026-03-19':"Telugu New Year's Day",'2026-03-21':'Ramzan','2026-03-31':'Mahaveer Jayanthi','2026-04-03':'Good Friday','2026-04-14':"Tamil New Year's Day",'2026-05-01':'May Day','2026-05-28':'Bakrid','2026-06-26':'Muharram','2026-08-15':'Independence Day','2026-08-26':'Milad-un-Nabi','2026-09-04':'Krishna Jayanthi','2026-09-14':'Vinayakar Chathurthi','2026-10-02':'Gandhi Jayanthi','2026-10-19':'Ayutha Pooja','2026-10-20':'Vijaya Dasami','2026-11-08':'Deepavali','2026-12-25':'Christmas'};
+const TIME_RULE_FROM='2026-12-24';   // from this date: Yes only if submitted 5:00 AM - 12:00 PM
+let sheetLeaves=[], sheetCancels=[];  // filled by Load latest data
+function regAllDays(){
+  const from=document.getElementById('rangeFrom').value, to=document.getElementById('rangeTo').value;
+  if(!from||!to||from>to) return [];
+  const out=[]; let c=new Date(from+'T00:00:00'); const e=new Date(to+'T00:00:00');
+  while(c<=e){ out.push(rangeToYMD(c)); c.setDate(c.getDate()+1); }
+  return out;
+}
+function regHoliday(d){ return TN_HOLIDAYS[d] || (rangeHolidays[d] ? rangeHolidays[d] : ''); }
 function buildRegisterData(){
-  const days=rangeGetWorkingDays();
+  const days=regAllDays();
   const officers=masterList.map(m=>({name:m[0],desig:m[1],dept:m[2]}));
   const idx=regBuildIndex(officers);
   const lastData=rangeData.reduce((m,r)=>r.ymd&&r.ymd>m?r.ymd:m,'');
@@ -3316,56 +3379,81 @@ function buildRegisterData(){
     if(!r.ymd||!daySet.has(r.ymd)) return;
     const nm=regResolveName(r.name,r.desig,idx);
     if(!nm){ const k=r.name+(r.desig?' ('+r.desig+')':''); unmatched[k]=(unmatched[k]||0)+1; return; }
+    const inTime = r.ymd<TIME_RULE_FROM || r.mins==null || (r.mins>=300 && r.mins<720);
     hit[nm]=hit[nm]||{};
-    const prev=hit[nm][r.ymd];
-    const withPhoto=!!r.photo;
-    hit[nm][r.ymd]= prev==='Y' ? 'Y' : (withPhoto?'Y':'N');
+    if(r.photo && inTime) hit[nm][r.ymd]='Y';
   });
+  const hol={}; days.forEach(d=>{ const h=regHoliday(d); if(h) hol[d]=h; });
   const counted=days.filter(d=>d<=cutoff);
+  const work=counted.filter(d=>!hol[d]).length;
+  const leavesIn=sheetLeaves.filter(l=>l.t>=days[0]&&l.f<=days[days.length-1]);
   const rows=officers.map(o=>{
-    const cells=days.map(d=> d>cutoff ? '' : ((hit[o.name]&&hit[o.name][d]==='Y')?'Yes':'No'));
-    const yes=cells.filter(c=>c==='Yes').length;
-    return {...o,cells,total:counted.length,yes,no:counted.length-yes};
+    const cells=days.map(d=>{
+      if(d>cutoff) return '';
+      if(hit[o.name]&&hit[o.name][d]==='Y') return 'Yes';
+      if(hol[d]) return 'H';
+      const lv=leavesIn.find(l=>l.name===o.name&&l.f<=d&&d<=l.t);
+      if(lv && !sheetCancels.some(c=>c.name===o.name&&c.f<=d&&d<=c.t)) return lv.kind==='O'?'OD':'L';
+      return 'No';
+    });
+    const lo=cells.filter(c=>c==='L'||c==='OD').length;
+    const yes=cells.filter((c,i)=>c==='Yes'&&!hol[days[i]]).length;
+    const no=cells.filter(c=>c==='No').length;
+    return {...o,cells,work,lo,exp:work-lo,yes,no};
   });
   const perDay=days.map((d,i)=> d>cutoff ? '' : rows.filter(r=>r.cells[i]==='Yes').length);
+  const awayDay=days.map((d,i)=> (d>cutoff||hol[d]) ? '' : rows.filter(r=>r.cells[i]==='L'||r.cells[i]==='OD').length);
   const corp=(document.getElementById('corpName')||{}).value||'Salem City Municipal Corporation';
-  const from=document.getElementById('rangeFrom').value, to=document.getElementById('rangeTo').value;
+  const from=days[0], to=days[days.length-1];
   const sameMonth=from&&to&&from.slice(0,7)===to.slice(0,7);
-  const period=sameMonth ? new Date(from+'T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})
-                         : `${fmtYMD(from)} to ${fmtYMD(to)}`;
-  const title=`${corp} - Officers Daily Morning Field Monitoring Report - ${period} (${counted.length} Days)`;
-  return {days,rows,perDay,counted:counted.length,title,unmatched,period};
+  const period=sameMonth ? new Date(from+'T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'}) : `${fmtYMD(from)} to ${fmtYMD(to)}`;
+  const lastC=counted.length?counted[counted.length-1]:to;
+  const title=`${corp} - Officers Daily Morning Field Monitoring Report - ${period} (${regDayLabel(from).replace(/\.(\d\d)$/,'.20$1')} to ${regDayLabel(lastC).replace(/\.(\d\d)$/,'.20$1')}, ${work} Working Days)`;
+  const names=new Set(officers.map(o=>o.name));
+  const leaveList=leavesIn.filter(l=>names.has(l.name)).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:a.name.localeCompare(b.name)).map(l=>{
+    const nd=days.filter(d=>d<=cutoff&&l.f<=d&&d<=l.t&&!hol[d]).length;
+    const cx=sheetCancels.some(c=>c.name===l.name&&c.f<=l.t&&c.t>=l.f);
+    const o=officers.find(x=>x.name===l.name)||{};
+    return {...l,desig:o.desig||'',nd,cx};
+  });
+  return {days,hol,rows,perDay,awayDay,counted:counted.length,work,title,unmatched,period,leaveList};
 }
 function regDayLabel(d){ return d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(2,4); }
+function regCellHTML(c){ return c==='Yes'?'<td class="y">Yes</td>':c==='No'?'<td class="no">No</td>':c==='L'?'<td class="lv">L</td>':c==='OD'?'<td class="od">OD</td>':c==='H'?'<td class="h">H</td>':'<td></td>'; }
 function renderRegister(){
   const card=document.getElementById('rngRegisterCard'); if(!card) return;
   if(!rangeData.length||!masterList.length){ card.style.display='none'; return; }
   const R=buildRegisterData();
   if(!R.days.length){ card.style.display='none'; return; }
   card.style.display='';
-  const nCols=3+R.days.length+3;
+  const nCols=3+R.days.length+5;
   let h=`<table class="reg"><thead><tr><th class="reg-title" colspan="${nCols}">${escHtml(R.title)}</th></tr><tr>
-    <th>Sl.No</th><th>Name</th><th>Designation</th>${R.days.map(d=>`<th class="vd">${regDayLabel(d)}</th>`).join('')}
-    <th>Total<br>No of<br>Days</th><th>No of Days<br>Photos<br>uploaded</th><th>No of Days<br>Photos Not<br>uploaded</th></tr></thead><tbody>`;
+    <th>Sl.No</th><th>Name</th><th>Designation</th>${R.days.map(d=>`<th class="vd${R.hol[d]?' hd':''}" title="${escHtml(R.hol[d]||'')}">${regDayLabel(d)}</th>`).join('')}
+    <th>Working<br>Days</th><th>Leave /<br>OD Days</th><th>Days<br>Expected</th><th>Photos<br>uploaded<br>(Yes)</th><th>Not<br>uploaded<br>(No)</th></tr></thead><tbody>`;
   let secDept=null;
   R.rows.forEach((o,i)=>{
     if(o.dept!==secDept){ secDept=o.dept; const g=R.rows.filter(x=>x.dept===secDept);
       h+=`<tr class="sec"><td colspan="${nCols}">${escHtml(deptLabel(secDept))} &nbsp;(${g.length} officer${g.length>1?'s':''})</td></tr>`; }
-    h+=`<tr><td>${i+1}</td><td class="n">${escHtml(o.name)}</td><td class="d">${escHtml(o.desig)}</td>`+
-      o.cells.map(c=>c==='Yes'?'<td class="y">Yes</td>':c==='No'?'<td class="no">No</td>':'<td></td>').join('')+
-      `<td class="t">${o.total}</td><td class="t" style="color:#2E7D32;">${o.yes}</td><td class="t" style="color:#A50021;">${o.no}</td></tr>`;
+    h+=`<tr><td>${i+1}</td><td class="n">${escHtml(o.name)}</td><td class="d">${escHtml(o.desig)}</td>`+o.cells.map(regCellHTML).join('')+
+      `<td class="t">${o.work}</td><td class="t">${o.lo||'-'}</td><td class="t">${o.exp}</td><td class="t" style="color:#2E7D32;">${o.yes}</td><td class="t" style="color:#A50021;">${o.no}</td></tr>`;
   });
-  h+=`<tr class="foot"><td colspan="3" style="text-align:right;">Officers present (of ${R.rows.length})</td>${R.perDay.map(v=>`<td>${v}</td>`).join('')}<td colspan="3"></td></tr>`;
-  document.getElementById('regTableWrap').innerHTML=h+'</tbody></table>';
-  document.getElementById('regInfo').textContent=`${R.rows.length} officers · ${R.counted} days counted`;
-  const um=Object.entries(R.unmatched);
+  h+=`<tr class="foot"><td colspan="3" style="text-align:right;">Officers present (Yes)</td>${R.perDay.map(v=>`<td>${v}</td>`).join('')}<td colspan="5"></td></tr>`;
+  h+=`<tr class="foot"><td colspan="3" style="text-align:right;">On leave / other duty</td>${R.awayDay.map(v=>`<td>${v}</td>`).join('')}<td colspan="5"></td></tr>`;
+  h+='</tbody></table>';
+  if(R.leaveList.length){
+    h+=`<div style="margin-top:12px;font-weight:700;font-size:.8rem;color:#0D2B57;">Leave / Other Duty entries during the period (${R.leaveList.length})</div><table class="reg" style="margin-top:4px;"><thead><tr><th>Sl.No</th><th>Name</th><th>Designation</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Remarks</th><th>Entered by</th></tr></thead><tbody>`+
+      R.leaveList.map((l,i)=>`<tr><td>${i+1}</td><td class="n">${escHtml(l.name)}</td><td class="d">${escHtml(l.desig)}</td><td>${escHtml(l.show)}${l.cx?' (cancelled)':''}</td><td>${fmtYMD(l.f)}</td><td>${fmtYMD(l.t)}</td><td>${l.nd}</td><td class="n" style="white-space:normal;">${escHtml(l.rem)}</td><td>${escHtml(l.src)}</td></tr>`).join('')+'</tbody></table>';
+  }
+  document.getElementById('regTableWrap').innerHTML=h;
+  document.getElementById('regInfo').textContent=`${R.rows.length} officers · ${R.work} working days · ${R.leaveList.length} leave/OD entries`;
+  const um=Object.entries(R.unmatched).filter(([n])=>!/LALITADITYA/.test(n));
   document.getElementById('regUnmatched').innerHTML = um.length
-    ? `⚠ ${um.length} name(s) in the pasted data could not be matched to one ticked officer and were not counted: ${um.map(([n,c])=>`<b>${escHtml(n)}</b> × ${c}`).join(', ')}. Either the officer is not in the master list, or the name matches more than one officer (e.g. PRAKASH) and the designation typed in the form doesn't settle it.`
+    ? `⚠ ${um.length} name(s) in the data could not be matched to one ticked officer and were not counted: ${um.map(([n,c])=>`<b>${escHtml(n)}</b> × ${c}`).join(', ')}.`
     : '';
 }
 
 async function generateRegisterPDF(){
-  if(!rangeData.length){ alert('Paste the month\'s data first.'); return; }
+  if(!rangeData.length){ alert('Load the data first (Load latest data), or paste the month\'s data.'); return; }
   const R=buildRegisterData();
   if(!R.days.length){ alert('Select a date range first.'); return; }
   const overlay=document.getElementById('loadingOverlay'); if(overlay) overlay.classList.add('show');
@@ -3373,21 +3461,21 @@ async function generateRegisterPDF(){
   try{
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({orientation:'l',unit:'mm',format:'a4'});
-    const W=297,H=210,M=8;
-    const wSl=8,wName=30,wDes=44,wTot=11,wPh=14;
-    const fixed=wSl+wName+wDes+wTot+wPh*2;
+    const W=297,H=210,M=7;
+    const wSl=7,wName=28,wDes=38,wSum=10.5;
+    const fixed=wSl+wName+wDes+wSum*5;
     const wDay=Math.min(9,(W-2*M-fixed)/R.days.length);
     const tableW=fixed+wDay*R.days.length;
     const x0=(W-tableW)/2;
     const titleH=7, headH=20;
-    let rowH=5.4, maxRows=Math.floor((H-2*M-titleH-headH-6)/rowH);
-    // Build the printed lines: a section line before each department, then its officers, then the totals line.
     const lines=[]; let ld=null;
     R.rows.forEach((o,i)=>{ if(o.dept!==ld){ ld=o.dept; lines.push({sec:ld,count:R.rows.filter(x=>x.dept===ld).length}); } lines.push({row:o,sl:i+1}); });
-    lines.push({foot:true});
-    // Use slightly shorter rows when that saves a page
-    const fit=h=>Math.ceil(lines.length/Math.floor((H-2*M-titleH-headH-6)/h));
-    for(const h of [5.2,5.0,4.8]){ if(fit(h)<fit(rowH)){ rowH=h; maxRows=Math.floor((H-2*M-titleH-headH-6)/h); break; } }
+    lines.push({foot:'p'}); lines.push({foot:'a'});
+    let rowH=5.4;
+    const avail=H-2*M-titleH-headH-8;
+    const fit=h=>Math.ceil(lines.length/Math.floor(avail/h));
+    for(const hh of [5.2,5.0,4.8,4.6]){ if(fit(hh)<fit(rowH)){ rowH=hh; break; } }
+    const maxRows=Math.floor(avail/rowH);
     const pages=Math.max(1,Math.ceil(lines.length/maxRows));
     const rowsPerPage=Math.ceil(lines.length/pages);
     const cell=(x,y,w,h,fill)=>{ if(fill){doc.setFillColor(...fill);doc.rect(x,y,w,h,'FD');} else doc.rect(x,y,w,h); };
@@ -3395,64 +3483,75 @@ async function generateRegisterPDF(){
     const drawHeader=()=>{
       let y=M;
       cell(x0,y,tableW,titleH);
-      doc.setFont('times','bold'); doc.setFontSize(10); doc.setTextColor(0);
+      doc.setFont('times','bold'); doc.setFontSize(R.title.length>140?8.5:9.5); doc.setTextColor(0);
       doc.text(R.title,x0+tableW/2,y+4.8,{align:'center'});
       y+=titleH;
       let x=x0;
-      const hc=(w,lines)=>{ cell(x,y,w,headH,[242,242,242]);
-        doc.setFontSize(7); doc.setFont('times','bold');
-        const lh=3; const sy=y+headH/2-(lines.length-1)*lh/2+1;
-        lines.forEach((t,i)=>doc.text(t,x+w/2,sy+i*lh,{align:'center'})); x+=w; };
+      const hc=(w,ls)=>{ cell(x,y,w,headH,[242,242,242]);
+        doc.setFontSize(6.5); doc.setFont('times','bold');
+        const lh=2.8; const sy=y+headH/2-(ls.length-1)*lh/2+1;
+        ls.forEach((t,i)=>doc.text(t,x+w/2,sy+i*lh,{align:'center'})); x+=w; };
       hc(wSl,['Sl.No']); hc(wName,['Name']); hc(wDes,['Designation']);
-      R.days.forEach(d=>{ cell(x,y,wDay,headH,[242,242,242]); doc.setFontSize(6.5); doc.setFont('times','bold');
+      R.days.forEach(d=>{ cell(x,y,wDay,headH,R.hol[d]?[217,217,217]:[242,242,242]); doc.setFontSize(6.3); doc.setFont('times','bold');
         doc.text(regDayLabel(d),x+wDay/2+1.1,y+headH-2,{angle:90}); x+=wDay; });
-      hc(wTot,['Total','No of','Days']); hc(wPh,['No of Days','Photos','uploaded']); hc(wPh,['No of Days','Photos Not','uploaded']);
+      hc(wSum,['Working','Days']); hc(wSum,['Leave /','OD','Days']); hc(wSum,['Days','Expected']); hc(wSum,['Photos','uploaded','(Yes)']); hc(wSum,['Not','uploaded','(No)']);
       return y+headH;
     };
+    const COL={Yes:[[226,240,217],[27,61,18]],No:[[165,0,33],[255,255,255]],L:[[191,191,191],[34,34,34]],OD:[[189,215,238],[11,58,107]],H:[[239,239,239],[136,136,136]]};
     let idx=0;
     for(let p=0;p<pages;p++){
       if(p) doc.addPage();
       let y=drawHeader();
       for(let k=0;k<rowsPerPage&&idx<lines.length;k++,idx++){
-        let x=x0;
-        const L=lines[idx];
+        let x=x0; const L=lines[idx];
         if(L.sec){
           cell(x,y,tableW,rowH,[220,230,241]);
           doc.setFont('times','bold'); doc.setFontSize(7.5); doc.setTextColor(13,43,87);
-          doc.text(deptLabel(L.sec)+'  ('+L.count+' officer'+(L.count>1?'s':'')+')',x+2,y+3.8);
-          doc.setTextColor(0);
-          y+=rowH; continue;
+          doc.text(deptLabel(L.sec)+'  ('+L.count+' officer'+(L.count>1?'s':'')+')',x+2,y+rowH-1.6);
+          doc.setTextColor(0); y+=rowH; continue;
         }
         if(L.foot){
+          const vals=L.foot==='p'?R.perDay:R.awayDay;
           cell(x,y,wSl+wName+wDes,rowH,[242,242,242]);
-          doc.setFont('times','bold'); doc.setFontSize(7); doc.setTextColor(0);
-          doc.text(`Officers present (of ${R.rows.length})`,x+wSl+wName+wDes-1.5,y+3.7,{align:'right'});
+          doc.setFont('times','bold'); doc.setFontSize(6.8); doc.setTextColor(0);
+          doc.text(L.foot==='p'?'Officers present (Yes)':'On leave / other duty',x+wSl+wName+wDes-1.5,y+rowH-1.6,{align:'right'});
           x+=wSl+wName+wDes;
-          R.perDay.forEach(v=>{ cell(x,y,wDay,rowH,[242,242,242]); doc.text(String(v),x+wDay/2,y+3.7,{align:'center'}); x+=wDay; });
-          cell(x,y,wTot+wPh*2,rowH,[242,242,242]);
+          vals.forEach(v=>{ cell(x,y,wDay,rowH,[242,242,242]); doc.text(String(v),x+wDay/2,y+rowH-1.6,{align:'center'}); x+=wDay; });
+          cell(x,y,wSum*5,rowH,[242,242,242]);
           y+=rowH; continue;
         }
         const o=L.row;
-        doc.setFont('times','normal'); doc.setFontSize(7); doc.setTextColor(0);
-        cell(x,y,wSl,rowH); doc.text(String(L.sl),x+wSl/2,y+3.7,{align:'center'}); x+=wSl;
-        cell(x,y,wName,rowH); doc.text(doc.splitTextToSize(o.name,wName-2)[0],x+1.2,y+3.7); x+=wName;
-        doc.setFontSize(o.desig.length>26?5.8:6.5);
-        cell(x,y,wDes,rowH); doc.text(doc.splitTextToSize(o.desig,wDes-2)[0],x+1.2,y+3.7); x+=wDes;
-        doc.setFontSize(wDay<6?5.5:6.5); doc.setFont('times','bold');
+        doc.setFont('times','normal'); doc.setFontSize(6.8); doc.setTextColor(0);
+        cell(x,y,wSl,rowH); doc.text(String(L.sl),x+wSl/2,y+rowH-1.6,{align:'center'}); x+=wSl;
+        cell(x,y,wName,rowH); doc.text(doc.splitTextToSize(o.name,wName-2)[0],x+1.2,y+rowH-1.6); x+=wName;
+        doc.setFontSize(o.desig.length>26?5.4:6.2);
+        cell(x,y,wDes,rowH); doc.text(doc.splitTextToSize(o.desig,wDes-2)[0],x+1.2,y+rowH-1.6); x+=wDes;
+        doc.setFontSize(wDay<6?5.2:6.2); doc.setFont('times','bold');
         o.cells.forEach(c=>{
-          if(c==='Yes'){ cell(x,y,wDay,rowH,[226,240,217]); doc.setTextColor(27,61,18); doc.text('Yes',x+wDay/2,y+3.7,{align:'center'}); }
-          else if(c==='No'){ cell(x,y,wDay,rowH,[165,0,33]); doc.setTextColor(255,255,255); doc.text('No',x+wDay/2,y+3.7,{align:'center'}); }
+          if(COL[c]){ cell(x,y,wDay,rowH,COL[c][0]); doc.setTextColor(...COL[c][1]); doc.text(c,x+wDay/2,y+rowH-1.6,{align:'center'}); }
           else cell(x,y,wDay,rowH);
           x+=wDay;
         });
-        doc.setTextColor(0); doc.setFontSize(7);
-        [[wTot,o.total],[wPh,o.yes],[wPh,o.no]].forEach(([w,v])=>{ cell(x,y,w,rowH); doc.text(String(v),x+w/2,y+3.7,{align:'center'}); x+=w; });
+        doc.setTextColor(0); doc.setFontSize(6.8);
+        [[o.work,0],[o.lo||'-',0],[o.exp,0],[o.yes,1],[o.no,2]].forEach(([v,c])=>{ cell(x,y,wSum,rowH);
+          doc.setTextColor(...(c===1?[27,94,32]:c===2?[165,0,33]:[0,0,0])); doc.text(String(v),x+wSum/2,y+rowH-1.6,{align:'center'}); x+=wSum; });
+        doc.setTextColor(0);
         y+=rowH;
       }
-      doc.setFont('times','normal'); doc.setFontSize(7); doc.setTextColor(120);
-      doc.text(`Page ${p+1} of ${pages}`,W-M,H-4,{align:'right'});
-      doc.text('Yes = inspection submitted with photo  ·  No = not submitted / no photo',M,H-4);
+      doc.setFont('times','normal'); doc.setFontSize(6.6); doc.setTextColor(110);
+      doc.text(`Page ${p+1} of ${pages+(R.leaveList.length?Math.ceil(R.leaveList.length/28):0)}`,W-M,H-3.5,{align:'right'});
+      doc.text('Yes = inspection with photo  ·  No = not submitted  ·  L = leave  ·  OD = other duty  ·  H = Government holiday'+(R.days[R.days.length-1]>=TIME_RULE_FROM?'  ·  From 24.12.2026 Yes only if submitted 5:00 AM - 12:00 PM':''),M,H-3.5);
       doc.setTextColor(0);
+    }
+    if(R.leaveList.length){
+      doc.addPage(); let y=M+2;
+      doc.setFont('times','bold'); doc.setFontSize(10); doc.text('Leave / Other Duty entries during the period - '+R.period,M,y+4); y+=8;
+      const cw=[9,40,58,32,22,22,12,62,26], hd=['Sl.No','Name','Designation','Type','From','To','Days','Remarks','Entered by'];
+      const row=(vals,fill,bold)=>{ let x=M; doc.setFont('times',bold?'bold':'normal'); doc.setFontSize(7.5);
+        vals.forEach((v,i)=>{ cell(x,y,cw[i],6,fill); doc.text(doc.splitTextToSize(String(v),cw[i]-2)[0],x+1.2,y+4.2); x+=cw[i]; }); y+=6; };
+      row(hd,[242,242,242],true);
+      R.leaveList.forEach((l,i)=>{ if(y>H-14){ doc.addPage(); y=M+2; row(hd,[242,242,242],true); }
+        row([i+1,l.name,l.desig,l.show+(l.cx?' (cancelled)':''),fmtYMD(l.f),fmtYMD(l.t),l.nd,l.rem||'-',l.src],null,false); });
     }
     doc.save(`Field_Monitoring_Register_${R.period.replace(/[^A-Za-z0-9]+/g,'_')}.pdf`);
   }catch(e){ alert('PDF error: '+e.message); console.error(e); }
@@ -3460,34 +3559,152 @@ async function generateRegisterPDF(){
 }
 
 function exportRegisterExcel(){
-  if(!rangeData.length){ alert('Paste the month\'s data first.'); return; }
+  if(!rangeData.length){ alert('Load the data first (Load latest data), or paste the month\'s data.'); return; }
   const R=buildRegisterData();
   const b='border:0.5pt solid #000;';
-  const nCols=3+R.days.length+3;
+  const nCols=3+R.days.length+5;
+  const CS={Yes:'background:#E2F0D9;font-weight:bold;',No:'background:#A50021;color:#FFFFFF;font-weight:bold;',L:'background:#BFBFBF;font-weight:bold;',OD:'background:#BDD7EE;font-weight:bold;',H:'background:#EFEFEF;color:#888888;'};
+  const th=t=>`<td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;white-space:normal;">${t}</td>`;
   let h=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">
   <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Register</x:Name><x:WorksheetOptions><x:Print><x:ValidPrinterInfo/><x:PaperSizeIndex>9</x:PaperSizeIndex></x:Print><x:PageSetup><x:Layout x:Orientation="Landscape"/></x:PageSetup></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
   </head><body><table style="border-collapse:collapse;font-family:'Times New Roman';font-size:9pt;">
   <tr><td colspan="${nCols}" style="${b}font-weight:bold;text-align:center;font-size:11pt;">${escHtml(R.title)}</td></tr>
-  <tr style="height:60pt;"><td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;">Sl.No</td><td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;">Name</td><td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;">Designation</td>`+
-  R.days.map(d=>`<td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;mso-rotate:90;">${regDayLabel(d)}</td>`).join('')+
-  `<td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;white-space:normal;">Total No of Days</td><td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;white-space:normal;">No of Days Photos uploaded</td><td style="${b}font-weight:bold;text-align:center;background:#F2F2F2;white-space:normal;">No of Days Photos Not uploaded</td></tr>`;
+  <tr style="height:60pt;">${th('Sl.No')}${th('Name')}${th('Designation')}`+
+  R.days.map(d=>`<td style="${b}font-weight:bold;text-align:center;background:${R.hol[d]?'#D9D9D9':'#F2F2F2'};mso-rotate:90;">${regDayLabel(d)}</td>`).join('')+
+  th('Working Days')+th('Leave / OD Days')+th('Days Expected')+th('Photos uploaded (Yes)')+th('Not uploaded (No)')+'</tr>';
   let xDept=null;
   R.rows.forEach((o,i)=>{
     if(o.dept!==xDept){ xDept=o.dept; const g=R.rows.filter(x=>x.dept===xDept).length;
       h+=`<tr><td colspan="${nCols}" style="${b}font-weight:bold;background:#DCE6F1;">${escHtml(deptLabel(xDept))} (${g} officer${g>1?'s':''})</td></tr>`; }
     h+=`<tr><td style="${b}text-align:center;">${i+1}</td><td style="${b}">${escHtml(o.name)}</td><td style="${b}">${escHtml(o.desig)}</td>`+
-      o.cells.map(c=>c==='Yes'?`<td style="${b}text-align:center;background:#E2F0D9;font-weight:bold;">Yes</td>`:c==='No'?`<td style="${b}text-align:center;background:#A50021;color:#FFFFFF;font-weight:bold;">No</td>`:`<td style="${b}"></td>`).join('')+
-      `<td style="${b}text-align:center;">${o.total}</td><td style="${b}text-align:center;">${o.yes}</td><td style="${b}text-align:center;">${o.no}</td></tr>`;
+      o.cells.map(c=>`<td style="${b}text-align:center;${CS[c]||''}">${c}</td>`).join('')+
+      [o.work,o.lo||'-',o.exp,o.yes,o.no].map(v=>`<td style="${b}text-align:center;">${v}</td>`).join('')+'</tr>';
   });
-  h+=`<tr><td colspan="3" style="${b}font-weight:bold;text-align:right;background:#F2F2F2;">Officers present (of ${R.rows.length})</td>`+
-    R.perDay.map(v=>`<td style="${b}text-align:center;font-weight:bold;background:#F2F2F2;">${v}</td>`).join('')+`<td colspan="3" style="${b}background:#F2F2F2;"></td></tr></table></body></html>`;
-  const blob=new Blob(['﻿'+h],{type:'application/vnd.ms-excel'});
+  h+=`<tr><td colspan="3" style="${b}font-weight:bold;text-align:right;background:#F2F2F2;">Officers present (Yes)</td>`+R.perDay.map(v=>`<td style="${b}text-align:center;font-weight:bold;background:#F2F2F2;">${v}</td>`).join('')+`<td colspan="5" style="${b}background:#F2F2F2;"></td></tr>`;
+  h+=`<tr><td colspan="3" style="${b}font-weight:bold;text-align:right;background:#F2F2F2;">On leave / other duty</td>`+R.awayDay.map(v=>`<td style="${b}text-align:center;font-weight:bold;background:#F2F2F2;">${v}</td>`).join('')+`<td colspan="5" style="${b}background:#F2F2F2;"></td></tr>`;
+  if(R.leaveList.length){
+    h+=`<tr><td colspan="${nCols}"></td></tr><tr><td colspan="${nCols}" style="font-weight:bold;">Leave / Other Duty entries during the period</td></tr><tr>${['Sl.No','Name','Designation','Type','From','To','Days','Remarks','Entered by'].map(th).join('')}</tr>`+
+      R.leaveList.map((l,i)=>`<tr>${[i+1,l.name,l.desig,l.show+(l.cx?' (cancelled)':''),fmtYMD(l.f),fmtYMD(l.t),l.nd,l.rem,l.src].map(v=>`<td style="${b}">${escHtml(v)}</td>`).join('')}</tr>`).join('');
+  }
+  h+='</table></body></html>';
+  const blob=new Blob(['\ufeff'+h],{type:'application/vnd.ms-excel'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   a.download=`Field_Monitoring_Register_${R.period.replace(/[^A-Za-z0-9]+/g,'_')}.xls`;
   document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
 }
+
+/* ═══════════ LIVE DATA FROM GOOGLE SHEET (no copy-paste) ═══════════ */
+const SHEET_API_URL='https://script.google.com/macros/s/AKfycbzlQytkpYgywPKU8lBl-8GQ3AQlOr8BbNw14A-xIYJwjNWFhlIwfnDJoBAZ0v5mM3dNaQ/exec';   // Google Apps Script web app; answers only with the right access key
+const CONN_KEY='scmc_sheet_key_v1';
+function connGetKey(){ try{ return localStorage.getItem(CONN_KEY)||''; }catch(e){ return ''; } }
+function connMsg(t,cls){ const m=document.getElementById('connMsg'); if(m){ m.className='conn-msg'+(cls?' '+cls:''); m.innerHTML=t; } }
+function connInitUI(){
+  const k=connGetKey();
+  const row=document.getElementById('connKeyRow'), inp=document.getElementById('connKey'), fg=document.getElementById('connForget');
+  if(k){ inp.value=''; inp.placeholder='Key saved on this computer ✔'; fg.style.display=''; } else { fg.style.display='none'; }
+  const mEl=document.getElementById('connMonth'); if(mEl && !mEl.value){ const t=new Date(); mEl.value=t.getFullYear()+'-'+pad2(t.getMonth()+1); }
+}
+async function connSaveKey(){
+  const v=document.getElementById('connKey').value.trim(); if(!v){ alert('Type the access key first.'); return; }
+  connMsg('Checking the key…');
+  try{
+    const r=await (await fetch(SHEET_API_URL+'?action=ping&key='+encodeURIComponent(v))).json();
+    if(!r.ok){ connMsg('✖ This key is not correct. Please check and type again.','err'); return; }
+    try{ localStorage.setItem(CONN_KEY,v); }catch(e){}
+    connInitUI(); connMsg('✔ Key saved on this computer. Now press <b>Load latest data</b>.','ok');
+  }catch(e){ connMsg('✖ Could not reach the Google sheet service ('+escHtml(e.message)+'). Check the internet connection.','err'); }
+}
+function connForgetKey(){ if(!confirm('Remove the saved access key from this computer?')) return; try{ localStorage.removeItem(CONN_KEY); }catch(e){} connInitUI(); connMsg('Key removed from this computer.'); }
+function connMonthRange(){
+  const v=document.getElementById('connMonth').value; const t=new Date();
+  const [y,m]=(v||(t.getFullYear()+'-'+pad2(t.getMonth()+1))).split('-').map(Number);
+  return [`${y}-${pad2(m)}-01`, rangeToYMD(new Date(y,m,0))];
+}
+function connTs(iso){ // 2026-12-23T09:05:18 -> 23/12/2026 09:05:18 (day first)
+  const m=String(iso).match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d:\d\d)/); return m?`${m[3]}/${m[2]}/${m[1]} ${m[4]}`:String(iso);
+}
+function connYmd(v){ const m=String(v).match(/^(\d{4}-\d\d-\d\d)/); return m?m[1]:''; }
+let connLoaded=null;
+async function connLoad(silent){
+  const key=connGetKey();
+  if(!key){ connMsg('Enter the access key first (top of this box) and press <b>Save key</b>.','err'); document.getElementById('connKey').focus(); return false; }
+  const [from,to]=connMonthRange();
+  connMsg('⏳ Loading data from the Google sheet… (5–15 seconds)');
+  try{
+    const r=await (await fetch(`${SHEET_API_URL}?key=${encodeURIComponent(key)}&from=${from}&to=${to}`)).json();
+    if(!r.ok){ connMsg('✖ '+escHtml(r.error||'Error')+(/key/i.test(r.error||'')?' — the key may have been changed. Press Forget key and enter the new key.':''),'err'); return false; }
+    connLoaded={...r,from,to};
+    // 1. inspection rows -> the same text as a copy-paste, so every mode works unchanged
+    const head='Timestamp\tNAME OF THE OFFICER\tDESIGNATION\tZONE NAME\tWARD NO\tINSPECTION & SITE VISIT\tPHOTO / FILE UPLOAD\tREMARKS';
+    const clean=v=>String(v==null?'':v).replace(/[\t\r\n]+/g,' ').trim();
+    const insp=r.rows.filter(x=>{ const st=x[16]||''; return (st===''||st==='ON FIELD INSPECTION') && connYmd(x[0])>=from && connYmd(x[0])<=to; });
+    const text=[head].concat(insp.map(x=>[connTs(x[0])].concat(x.slice(1,8).map(clean)).join('\t'))).join('\n');
+    const dEl=document.getElementById('col_dateorder'); if(dEl) dEl.value='DMY';
+    // 2. leave / other duty (form + Leave Entries tab)
+    sheetLeaves=[]; sheetCancels=[]; const seen=new Set();
+    const addLv=(name,type,f,t,rem,src)=>{
+      name=String(name||'').toUpperCase().trim(); type=String(type||'').toUpperCase().trim(); f=connYmd(f); t=connYmd(t)||f;
+      if(!name||!type||!f) return; if(t<f){ const z=f; f=t; t=z; }
+      if(type.startsWith('CANCEL')){ sheetCancels.push({name,f,t}); return; }
+      const kind=type.startsWith('OD')||/TRAINING|MEETING|COURT|ELECTION|OTHER/.test(type)?'O':'L';
+      const show=kind==='L'?type:('OD - '+type.replace(/^OD\s*-\s*/,'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()));
+      const k=name+'|'+kind+'|'+f+'|'+t; if(seen.has(k)) return; seen.add(k);
+      sheetLeaves.push({name,type,kind,show,f,t,rem:String(rem||''),src});
+    };
+    r.rows.forEach(x=>{ if(x[16]==='ON LEAVE') addLv(x[1],x[8],x[9],x[10],x[11],'Officer (form)'); else if(x[16]==='ON OTHER DUTY') addLv(x[1],'OD - '+x[12],x[13],x[14],x[15],'Officer (form)'); });
+    (r.leaveTab||[]).forEach(x=>addLv(x[0],x[2],x[3],x[4],x[5],x[6]||'PC OFFICE'));
+    // 3. officer list from the sheet (first load only, unless asked)
+    if(!silent) connApplyRoster(r.roster,false);
+    // 4. fill every mode
+    ['pasteBox','weeklyPasteBox','reviewPasteBox','rangePasteBox'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=text; });
+    lastDailyRaw=''; lastWeeklyRaw=''; lastReviewRaw='';
+    try{ parseData(); }catch(e){} try{ parseWeeklyData(); }catch(e){} try{ parseReviewData(); }catch(e){}
+    document.getElementById('rangeFrom').value=from; document.getElementById('rangeTo').value=to;
+    rangeSuppressPreview=true; try{ buildRangeCalendar(); }finally{ rangeSuppressPreview=false; }
+    parseRangeData();
+    if(currentMode==='range'){ try{ buildRangePreview(); }catch(e){} }
+    const when=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('connWhen').textContent='Last loaded '+when;
+    connMsg(`✔ Loaded <b>${insp.length}</b> inspection entries for <b>${fmtYMD(from)} – ${fmtYMD(to)}</b> and <b>${sheetLeaves.length}</b> leave / other-duty entries${sheetCancels.length?` (${sheetCancels.length} cancel row(s))`:''}. All modes are filled — open any mode, or press <b>Generate Register PDF</b>.`,'ok');
+    return true;
+  }catch(e){ connMsg('✖ Could not load ('+escHtml(e.message)+'). Check the internet connection and try again.','err'); return false; }
+}
+function connApplyRoster(list,announce){
+  if(!Array.isArray(list)||!list.length) return;
+  roster=list.map(x=>cleanOfficer({name:x[0],desig:x[1],dept:x[2],active:String(x[3]).toLowerCase()!=='no'}));
+  rosterChanged();
+  if(announce) connMsg(`✔ Officer list taken from the sheet: ${roster.length} officers (${masterList.length} ticked).`,'ok');
+}
+async function connLoadRoster(){
+  if(!connLoaded && !(await connLoad(true))) return;
+  connApplyRoster(connLoaded.roster,true);
+}
+async function connSaveRoster(){
+  const key=connGetKey(); if(!key){ connMsg('Enter the access key first.','err'); return; }
+  if(!confirm(`Save this officer list (${roster.length} officers, ${masterList.length} ticked) to the Google sheet?\n\nIt will be used on every computer and by the monthly register command.`)) return;
+  connMsg('⏳ Saving the officer list to the sheet…');
+  try{
+    const body=JSON.stringify({key,action:'saveRoster',roster:roster.map(o=>[o.name,o.desig,o.dept,o.active?'Yes':'No'])});
+    const r=await (await fetch(SHEET_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body})).json();
+    if(!r.ok){ connMsg('✖ '+escHtml(r.error||'Error'),'err'); return; }
+    if(connLoaded) connLoaded.roster=roster.map(o=>[o.name,o.desig,o.dept,o.active?'Yes':'No']);
+    connMsg(`✔ Officer list saved to the sheet (${r.saved} officers).`,'ok');
+  }catch(e){ connMsg('✖ Could not save ('+escHtml(e.message)+').','err'); }
+}
+async function connRegister(kind){
+  if(!connLoaded || connLoaded.from!==connMonthRange()[0]){ if(!(await connLoad(true))) return; }
+  const [from,to]=connMonthRange();
+  document.getElementById('rangeFrom').value=from; document.getElementById('rangeTo').value=to;
+  rangeSuppressPreview=true; try{ buildRangeCalendar(); }finally{ rangeSuppressPreview=false; }
+  parseRangeData();
+  setMode('range');
+  try{ buildRangePreview(); }catch(e){ renderRegister(); }
+  const card=document.getElementById('rngRegisterCard'); if(card) card.scrollIntoView({behavior:'smooth'});
+  if(kind==='xls') exportRegisterExcel(); else await generateRegisterPDF();
+}
+window.addEventListener('DOMContentLoaded',()=>{ try{ connInitUI(); }catch(e){} });
 
 /* ═══════════ GREEN PLANTATION REPORT ═══════════ */
 (function(){
